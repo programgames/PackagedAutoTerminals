@@ -39,6 +39,34 @@ This restriction does not come from this mod. A crafting table consumes exactly 
 PackagedAuto forces the count back to one when it finds the recipe. Earlier versions opened the
 panel on these recipes, and the panel changed nothing.
 
+## Scale every recipe
+
+A machine that gains a parallel upgrade needs all of its recipes multiplied. The amount panel
+changes one recipe at a time. The `×N` button changes the whole group at once.
+
+1. Save the open recipe first. Otherwise the editor says "Save the open recipe first" and changes
+   nothing.
+2. Left click `×N`. The panel "Scale every recipe" opens.
+3. Pick `×2`, `×4`, `×8` or `×16`, or type a factor from 2 to 64.
+4. Press Multiply or Divide.
+
+The button changes every Processing recipe of the group, outputs included, on every machine of
+the group. In [holder mode](Holder-mode), it changes both holders. A craft recipe takes one item
+per cell, so the button skips it and counts it: "2 recipes scaled, 1 craft recipes skipped".
+
+Nothing changes unless every recipe can change. The editor refuses the whole operation, and names
+the recipe, in three cases:
+
+- an amount does not divide exactly by the factor;
+- an amount would pass the limit of 4096 items in a slot;
+- a recipe would no longer be a valid recipe.
+
+## The group name
+
+The name field sits at the top of the editor. Type a name, then press Enter. Two groups with the
+same name join into one group, whatever their recipes. Read [Troubleshooting](Troubleshooting) for
+the case of a group that splits in two.
+
 ## The output box
 
 A Processing recipe lets you write the outputs yourself.

@@ -14,9 +14,15 @@ Applied Energistics 2 的物品网络。
 | [编辑器](The-editor-zh) | 界面、标签、数量 |
 | [流体](Fluids-zh) | 流体如何进入配方，为什么不是桶 |
 | [诊断](Diagnostics-zh) | Machines 标签，以及没有合成器能执行的配方 |
+| [储存器模式](Holder-mode-zh) | 在没有 ME 网络的情况下编辑样板包储存器 |
+| [配置](Configuration-zh) | 每个配置项，以及由哪一端决定 |
 | [疑难解答](Troubleshooting-zh) | 各种拒绝信息的含义 |
 
 English: [Home](Home)。Français: [Accueil](Accueil)。
+
+## 语言
+
+本模组在游戏中提供十六种语言：英语、法语、德语、西班牙语、意大利语、荷兰语、葡萄牙语（巴西）、波兰语、捷克语、土耳其语、俄语、乌克兰语、日语、韩语、简体中文和繁体中文。本 wiki 提供英语、法语和简体中文版本。
 
 ## 前置模组
 

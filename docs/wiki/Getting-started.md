@@ -64,6 +64,21 @@ only. The button only adds: it never removes a holder or a recipe.
 A removal asks for two clicks on the same row, within three seconds. The first click only shows
 a warning.
 
+## Search, sort and filter
+
+The search field sits at the top of the screen. Hover it to read its syntax.
+
+| Input | Keeps |
+|---|---|
+| Free text | The rows whose names contain the text |
+| `@mod` | The recipes whose outputs come from that mod, for example `@thermal` |
+| `#type` | The recipes of that type, for example `#processing` |
+
+You can combine them. A row must then match every part. The Machines tab takes free text only.
+
+Two buttons sit at the right of the tab strip. The first one cycles the sort order: by name, by
+machine, or by recipe count. The second one keeps only the rows that need you, such as a red chip.
+
 ## The wireless terminal
 
 Craft the Wireless PackagedAuto Terminal from one PackagedAuto Terminal and one AE2 Wireless
@@ -75,6 +90,26 @@ Terminal.
 The wireless terminal draws power from its own buffer, like every other wireless terminal of AE2.
 Out of range or out of power, the screen closes. The terminal does not show a network that it no
 longer reaches.
+
+The screen also closes when the terminal leaves its slot. The tooltip of the item says Linked or
+Unlinked.
+
+### The opening key
+
+Open Controls, then the PackagedAuto Terminals category, and bind "Open the wireless terminal".
+The key has no default. It opens the wireless terminal from your inventory, without the item in
+hand.
+
+### AE2WUT
+
+With AE2WUT installed, the terminal becomes a mode of the Wireless Universal Terminal. The
+opening key works even when the universal terminal sits on another mode: the key switches it to
+the PackagedAuto mode, then opens it.
+
+### Holder mode
+
+Sneak and right click with the wireless terminal to edit a recipe holder with no network. Read
+[Holder mode](Holder-mode).
 
 ## Where to look next
 

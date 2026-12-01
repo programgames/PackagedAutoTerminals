@@ -68,6 +68,23 @@ porte-recettes ni une recette.
 Un retrait demande deux clics sur la même ligne, dans les trois secondes. Le premier clic ne
 fait qu'afficher un avertissement.
 
+## Recherche, tri et filtre
+
+Le champ de recherche se trouve en haut de l'écran. Survole-le pour lire sa syntaxe.
+
+| Saisie | Garde |
+|---|---|
+| Texte libre | Les lignes dont le nom contient le texte |
+| `@mod` | Les recettes dont les sorties viennent de ce mod, par exemple `@thermal` |
+| `#type` | Les recettes de ce type, par exemple `#processing` |
+
+Tu peux les combiner. Une ligne doit alors respecter chaque partie. L'onglet Machines n'accepte
+que le texte libre.
+
+Deux boutons se trouvent à droite de la barre d'onglets. Le premier change l'ordre du tri : par
+nom, par machine ou par nombre de recettes. Le second garde seulement les lignes qui demandent une
+action, par exemple une étiquette rouge.
+
 ## Le terminal sans fil
 
 Fabrique le Wireless PackagedAuto Terminal avec un PackagedAuto Terminal et un AE2 Wireless
@@ -79,6 +96,26 @@ Terminal.
 Le terminal sans fil puise dans sa propre réserve d'énergie, comme tout terminal sans fil d'AE2.
 Hors de portée ou sans énergie, l'écran se ferme. Le terminal ne montre pas un réseau qu'il
 n'atteint plus.
+
+L'écran se ferme aussi quand le terminal quitte sa case. L'infobulle de l'objet dit « Lié » ou
+« Non lié ».
+
+### La touche d'ouverture
+
+Ouvre Commandes, puis la catégorie PackagedAuto Terminals, et choisis une touche pour « Ouvrir le
+terminal sans fil ». Cette touche n'a pas de valeur par défaut. Elle ouvre le terminal sans fil
+depuis ton inventaire ou ta main gauche, sans l'objet en main.
+
+### AE2WUT
+
+Avec AE2WUT, le terminal devient un mode du Wireless Universal Terminal. La touche d'ouverture
+marche même quand le terminal universel est réglé sur un autre mode : la touche le passe en mode
+PackagedAuto, puis l'ouvre.
+
+### Le mode holder
+
+Accroupis-toi et fais un clic droit avec le terminal sans fil pour modifier un porte-recettes sans
+réseau. Lis [Le mode holder](Le-mode-holder).
 
 ## Pour aller plus loin
 

@@ -15,9 +15,17 @@ repeats the walk. This mod removes it.
 | [The editor](The-editor) | The screen, the tabs, the amounts |
 | [Fluids](Fluids) | How a fluid enters a recipe, and why it is not a bucket |
 | [Diagnostics](Diagnostics) | The Machines tab, and the recipes that no crafter runs |
+| [Holder mode](Holder-mode) | Edit a recipe holder with no ME network |
+| [Configuration](Configuration) | Every setting, and which side decides it |
 | [Troubleshooting](Troubleshooting) | The refusals, and what each one means |
 
 Français: [Accueil](Accueil). 简体中文: [首页](Home-zh).
+
+## Languages
+
+The mod ships sixteen languages in game: English, French, German, Spanish, Italian, Dutch,
+Portuguese (Brazil), Polish, Czech, Turkish, Russian, Ukrainian, Japanese, Korean, Simplified
+Chinese and Traditional Chinese. The wiki uses English, French and Simplified Chinese.
 
 ## Requirements
 

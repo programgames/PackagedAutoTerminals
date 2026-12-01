@@ -40,6 +40,35 @@ Cette restriction ne vient pas de ce mod. Une table de craft consomme exactement
 case. PackagedAuto force le compte à un quand il trouve la recette. Les versions antérieures
 ouvraient le panneau sur ces recettes, et le panneau ne changeait rien.
 
+## Changer l'échelle de toutes les recettes
+
+Une machine qui reçoit une amélioration parallèle a besoin de toutes ses recettes multipliées. Le
+panneau de quantité change une recette à la fois. Le bouton `×N` change tout le groupe d'un coup.
+
+1. Enregistre d'abord la recette ouverte. Sinon, l'éditeur dit « Enregistre d'abord la recette
+   ouverte » et ne change rien.
+2. Fais un clic gauche sur `×N`. Le panneau « Changer toutes les recettes » s'ouvre.
+3. Choisis `×2`, `×4`, `×8` ou `×16`, ou tape un facteur de 2 à 64.
+4. Clique sur Multiplier ou sur Diviser.
+
+Le bouton change chaque recette Processing du groupe, sorties comprises, sur chaque machine du
+groupe. En [mode holder](Le-mode-holder), il change les deux porte-recettes. Une recette de craft
+prend un objet par case : le bouton la saute et la compte, par exemple « 2 recettes changées, 1
+recettes d'artisanat ignorées ».
+
+Rien ne change tant que chaque recette ne peut pas changer. L'éditeur refuse toute l'opération, et
+nomme la recette, dans trois cas :
+
+- une quantité ne se divise pas exactement par le facteur ;
+- une quantité dépasserait la limite de 4096 objets dans une case ;
+- une recette ne serait plus une recette valide.
+
+## Le nom du groupe
+
+Le champ de nom se trouve en haut de l'éditeur. Tape un nom, puis appuie sur Entrée. Deux groupes
+qui portent le même nom se réunissent en un seul groupe, quelles que soient leurs recettes. Lis
+[Dépannage](Depannage) pour le cas d'un groupe qui se scinde en deux.
+
 ## La case de sortie
 
 Une recette Processing te laisse écrire les sorties toi-même.

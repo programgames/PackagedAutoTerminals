@@ -40,6 +40,18 @@ save a recipe into it. The extraction follows the AE2 energy and security rules,
 blank holder ever leaves storage. Set `pullHolderFromNetwork` to false in the config to keep
 the holders under your own hand.
 
+### It edits a recipe holder with no network
+
+Sneak and right click with the wireless terminal. The editor opens on two slots: a Package Recipe
+Holder and its twin. Save writes to both, so a machine that runs outside any ME network keeps its
+pair equal, without a walk to the Encoder block. The `portableEncoder` setting turns it off.
+
+### It scales a whole group at once
+
+The `×N` button of the editor multiplies or divides every processing recipe of the group, outputs
+included, on every machine. A machine that gains a parallel upgrade gets its recipes in one
+gesture. Nothing changes unless every recipe divides exactly.
+
 ### It works with JEI in both directions
 
 The `+` button of a JEI recipe fills the whole grid. A single ingredient dragged out of JEI fills

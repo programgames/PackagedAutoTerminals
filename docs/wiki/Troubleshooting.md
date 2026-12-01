@@ -18,6 +18,16 @@
 | Applied to 2, 1 without holder | The terminal wrote the recipe, but one machine of the group holds no recipe holder. The terminal took none, because `pullHolderFromNetwork` is `false` or the network holds no blank holder. |
 | Applied to 2, 1 holder taken from the network | This is not a refusal. The terminal wrote the recipe, and took one blank holder out of the ME network for a machine that had none. Set `pullHolderFromNetwork` to `false` to keep the holders under your own hand. |
 | Nothing was written | No machine of the group took the recipe. |
+| This terminal is not linked to a network | The wireless terminal has no link, or its ME Security Terminal no longer exists. Link it again in an ME Security Terminal. |
+| Out of range | No Wireless Access Point of the network reaches you. |
+| This terminal has no power left | The buffer of the wireless terminal is empty. Charge it. |
+| Save the open recipe first | The `×N` button refused, because the open recipe holds unsaved work. Nothing changed. |
+| Refused: an amount of … does not divide exactly | The division refused the whole group, and names the recipe. Nothing changed. |
+| Refused: … would pass the amount limit | The multiplication refused the whole group, and names the recipe. Nothing changed. |
+| No recipe here can be scaled | The group holds craft recipes only. A craft recipe takes one item per cell. |
+| Put a recipe holder in a slot first | In holder mode, the Holder and Twin slots are empty. |
+| The two holders differ: press Sync | In holder mode, the two holders carry different lists. Sync copies the missing recipes, and deletes nothing. |
+| Editing recipe holders by hand is turned off on this server | The server sets `portableEncoder` to `false`. Read [Configuration](Configuration). |
 
 ## The terminal closes on its own
 

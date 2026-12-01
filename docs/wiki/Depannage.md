@@ -18,6 +18,16 @@
 | Appliqué à 2, 1 sans porte-recettes | Le terminal a écrit la recette, mais une machine du groupe ne porte pas de porte-recettes. Le terminal n'en a pris aucun, car `pullHolderFromNetwork` vaut `false` ou le réseau ne contient aucun porte-recettes vierge. |
 | Appliqué à 2, 1 porte-recettes pris sur le réseau | Ce n'est pas un refus. Le terminal a écrit la recette, et il a pris un porte-recettes vierge sur le réseau ME pour une machine qui n'en avait pas. Règle `pullHolderFromNetwork` sur `false` pour garder les porte-recettes sous ta propre main. |
 | Aucune écriture | Aucune machine du groupe n'a pris la recette. |
+| Ce terminal n'est lié à aucun réseau | Le terminal sans fil n'a pas de lien, ou son terminal de sécurité ME n'existe plus. Lie-le de nouveau dans un terminal de sécurité ME. |
+| Hors de portée | Aucun Wireless Access Point du réseau ne t'atteint. |
+| Ce terminal n'a plus d'énergie | La réserve du terminal sans fil est vide. Recharge-le. |
+| Enregistre d'abord la recette ouverte | Le bouton `×N` a refusé, car la recette ouverte porte un travail non enregistré. Rien n'a changé. |
+| Refusé : une quantité de … ne se divise pas exactement | La division a refusé tout le groupe, et nomme la recette. Rien n'a changé. |
+| Refusé : … dépasserait la quantité maximale | La multiplication a refusé tout le groupe, et nomme la recette. Rien n'a changé. |
+| Aucune recette ici ne peut changer d'échelle | Le groupe ne porte que des recettes de craft. Une recette de craft prend un objet par case. |
+| Pose d'abord un porte-recettes dans une case | En mode holder, les cases « Porte-r. » et « Jumeau » sont vides. |
+| Les deux porte-recettes diffèrent : clique sur Unir | En mode holder, les deux porte-recettes portent des listes différentes. Unir copie les recettes manquantes, et ne supprime rien. |
+| La modification des porte-recettes à la main est désactivée sur ce serveur | Le serveur règle `portableEncoder` sur `false`. Lis [La configuration](La-configuration). |
 
 ## Le terminal se ferme tout seul
 
