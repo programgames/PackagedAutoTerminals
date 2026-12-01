@@ -5,6 +5,12 @@ numbering follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0-beta.11] - 2026-12-01
+
+The first public release since 0.1.0-beta.7. Versions 0.1.0-beta.8 and 0.1.0-beta.9 were never
+published: their notes follow this section in `CHANGELOG.md`, and this release carries them.
+Version 0.1.0-beta.10 only ran on a test server, and this release replaces it.
+
 ### Added
 
 - **Edit a recipe holder with no ME network.** A machine that runs on its own, outside any

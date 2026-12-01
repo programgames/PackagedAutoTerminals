@@ -92,6 +92,8 @@ Rien. T34 et T36, bloqués au passage 2, sont faits au passage 3 à partir de le
 
 Aucun test automatique ne prouve ces points. Chaque point prend une à cinq minutes.
 
+**Résultat (2026-12-01) :** Julien a joué les dix points, en solo sur Cleanroom et sur le serveur dédié MeatballCraft (point 4). Les dix points passent. Le point 1 utilise le type Basic, car MeatballCraft désactive le type Crafting. Version publiée : `0.1.0-beta.11`.
+
 1. **Cases fantômes (T07).** Ouvre l'éditeur, pose un objet au clic dans une case, puis clique un autre onglet : le message « non enregistré » apparaît. Main vide, clic droit sur une case remplie : la case se vide. En type crafting, clique hors du carré 3×3 : rien ne change.
 2. **Suppression (T09).** Clic droit sur la croix d'une recette : rien. Deux clics gauches en moins de 3 s : la recette disparaît. Dans l'éditeur, Delete garde la grille ; Save la restaure.
 3. **Bouton de ligne (T10, T39).** Paire saine : aucun bouton. Deux fois Maj + clic gauche sur la ligne : les porte-recettes reviennent au réseau. Packager avec recettes et Unpackager sans porte-recettes : le bouton insère d'abord, puis répare au clic suivant (test N1 de `docs/TESTING.md`), avec `pullHolderFromNetwork` à `true` puis à `false`.

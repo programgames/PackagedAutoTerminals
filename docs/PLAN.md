@@ -131,7 +131,8 @@ This point is verified at the start of batch 1, never at batch 3.
 | 6 — wireless terminal | tested in game |
 | 7 — integration, polish, release | AE2WUT and the opening key written and tested; Baubles not started |
 
-Eight releases shipped, from `0.1.0-beta.1` to `0.1.0-beta.9`. The test protocol of
+Eight public releases shipped: `0.1.0-beta.1` to `0.1.0-beta.7`, then `0.1.0-beta.11`.
+Versions `0.1.0-beta.8` to `0.1.0-beta.10` were never published. The test protocol of
 `docs/TESTING.md` passes from group A to group H1.
 
 ### What is left, by value

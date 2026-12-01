@@ -677,7 +677,7 @@ In `run/config/packagedautoterminals.cfg`, set `machinesTab` to `false`.
 ### H2 — Real instance
 Copy `build/libs/packagedautoterminals-1.12.2-<modVersion>.jar` into
 `H:\PrismLauncher\instances\cleanroom-0.5.17-alpha\minecraft\mods`. `<modVersion>` is the value
-in `gradle.properties`, today `0.1.0-beta.10`.
+in `gradle.properties`, today `0.1.0-beta.11`.
 → The instance starts, and the terminal works with your AE2UEL fork.
 
 ---
