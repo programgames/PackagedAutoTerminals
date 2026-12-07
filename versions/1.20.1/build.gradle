@@ -50,3 +50,31 @@ processResources {
         expand(modVersion: project.version)
     }
 }
+
+tasks.register('checkLang') {
+    def languages = fileTree('src/main/resources/assets/packagedautoterminals/lang') { include '*.json' }
+    inputs.files(languages)
+    doLast {
+        def readLanguage = { File file ->
+            def entries = new groovy.json.JsonSlurper().parse(file, 'UTF-8')
+            entries.collectEntries { key, value ->
+                if (!(value instanceof String) || value.contains('%d')) {
+                    throw new GradleException("Invalid translation in ${file.name}: ${key}")
+                }
+                [(key): (value =~ /%(?:\d+\$)?s/).count]
+            }
+        }
+        def reference = readLanguage(file('src/main/resources/assets/packagedautoterminals/lang/en_us.json'))
+        if (languages.files.size() != 16) {
+            throw new GradleException('Expected 16 language files')
+        }
+        languages.each { language ->
+            if (readLanguage(language) != reference) {
+                throw new GradleException("Translation keys or placeholder counts differ in ${language.name}")
+            }
+        }
+        logger.lifecycle("Translations: ${reference.size()} keys match across 16 languages.")
+    }
+}
+
+check.dependsOn tasks.named('checkLang')

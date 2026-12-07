@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ae2:terminal"
+    },
+    {
+      "item": "packagedauto:recipe_holder"
+    }
+  ],
+  "result": {
+    "item": "packagedautoterminals:pat_terminal"
+  }
+}
