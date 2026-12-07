@@ -1,0 +1,50 @@
+package fr.julien.packagedautoterminals.registry;
+
+import appeng.menu.MenuOpener;
+import appeng.menu.locator.MenuLocators;
+import fr.julien.packagedautoterminals.Reference;
+import fr.julien.packagedautoterminals.common.TerminalContext;
+import fr.julien.packagedautoterminals.menu.PatTerminalMenu;
+import fr.julien.packagedautoterminals.part.PatTerminalPart;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.network.NetworkHooks;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class PatMenus {
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, Reference.MOD_ID);
+    public static final RegistryObject<MenuType<PatTerminalMenu>> TERMINAL = MENUS.register("terminal",
+            () -> IForgeMenuType.create((id, inventory, buffer) -> {
+                var locator = MenuLocators.readFromPacket(buffer);
+                var part = locator.locate(inventory.player, PatTerminalPart.class);
+                var menu = new PatTerminalMenu(id, inventory, part);
+                menu.setLocator(locator);
+                menu.setReturnedFromSubScreen(buffer.readBoolean());
+                return menu;
+            }));
+
+    private PatMenus() {}
+
+    public static void registerOpener() {
+        MenuOpener.addOpener(TERMINAL.get(), (player, locator, returning) -> {
+            if (!(player instanceof ServerPlayer serverPlayer)) return false;
+            var part = locator.locate(player, PatTerminalPart.class);
+            if (part == null || !new TerminalContext(part).canUse(player)) return false;
+            var provider = new SimpleMenuProvider((id, inventory, user) -> {
+                var menu = new PatTerminalMenu(id, inventory, part);
+                menu.setLocator(locator);
+                return menu;
+            }, Component.translatable("item.packagedautoterminals.pat_terminal"));
+            NetworkHooks.openScreen(serverPlayer, provider, buffer -> {
+                MenuLocators.writeToPacket(buffer, locator);
+                buffer.writeBoolean(returning);
+            });
+            return true;
+        });
+    }
+}
