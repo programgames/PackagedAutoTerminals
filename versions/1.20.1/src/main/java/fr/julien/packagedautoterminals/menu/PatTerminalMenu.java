@@ -26,6 +26,7 @@ public final class PatTerminalMenu extends AEBaseMenu {
     private final TerminalFrame.Receiver receiver = new TerminalFrame.Receiver();
     private final Map<String, CompoundTag> rows = new HashMap<>();
     private int ticks;
+    private long revision;
     @GuiSync(1)
     public boolean machinesTab;
 
@@ -88,9 +89,14 @@ public final class PatTerminalMenu extends AEBaseMenu {
     }
 
     private void receive(TerminalSync.Update update) {
+        revision++;
         if (update.clearsMenu()) rows.clear();
         else if (update.value() == null) rows.remove(update.key());
         else rows.put(update.key(), update.value());
+    }
+
+    public long revision() {
+        return revision;
     }
 
     public Map<String, CompoundTag> rows() {

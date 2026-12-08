@@ -43,6 +43,25 @@ public class ProviderPairingTest {
     }
 
     @Test
+    public void sixtyPairsEachKeepTheirOwnTwentyRecipeRows() {
+        List<ProviderSnapshot> providers = new ArrayList<>();
+        for (int pair = 0; pair < 60; pair++) {
+            String[] recipes = new String[20];
+            for (int recipe = 0; recipe < recipes.length; recipe++) {
+                recipes[recipe] = pair + "/" + recipe;
+            }
+            providers.add(machine(ProviderRole.PACKAGER, recipes));
+            providers.add(machine(ProviderRole.UNPACKAGER, recipes));
+        }
+        var groups = ProviderPairing.group(providers);
+        assertEquals(60, groups.size());
+        for (var group : groups) {
+            assertTrue(group.isPair());
+            assertEquals(20, group.recipes.size());
+        }
+    }
+
+    @Test
     public void twoMachinesCarryingTheSameRecipesFormOneGroup() {
         List<ProviderPairing.Group> groups = group(
                 machine(ProviderRole.PACKAGER, "iron", "gold"),
