@@ -34,7 +34,7 @@ public final class PatTerminalMenu extends AEBaseMenu {
     @GuiSync(1)
     public boolean machinesTab;
 
-    public PatTerminalMenu(int id, Inventory inventory, PatTerminalPart part) {
+    public PatTerminalMenu(int id, Inventory inventory, TerminalContext.Host part) {
         super(PatMenus.TERMINAL.get(), id, inventory, part);
         terminal = new TerminalContext(part);
         createPlayerInventorySlots(inventory);
@@ -192,7 +192,7 @@ public final class PatTerminalMenu extends AEBaseMenu {
         }
         var locator = getLocator();
         var provider = new net.minecraft.world.SimpleMenuProvider((id, inventory, user) -> {
-            var menu = new PatEditorMenu(id, inventory, terminal.part(), dimension, pos);
+            var menu = new PatEditorMenu(id, inventory, terminal.hostObject(), dimension, pos);
             menu.setLocator(locator);
             menu.open(group,original);
             return menu;

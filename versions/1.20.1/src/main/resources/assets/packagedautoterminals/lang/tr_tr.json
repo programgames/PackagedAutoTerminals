@@ -143,13 +143,13 @@
   "jei.packagedautoterminals.terminal.1": "Bu parçayı bir ME kablosunun yüzüne yerleştir. Sonra üzerine sağ tıkla. Terminal, ağdaki her Packager'ı, her Unpackager'ı ve her Packaging Provider'ı listeler. Birlikte çalışan makineleri bir grupta toplar.",
   "jei.packagedautoterminals.terminal.2": "Bir grup satırına sol tıkla. Düzenleyici yeni bir tarifle açılır. Bir tarifi değiştirmek için o tarifin satırına sağ tıkla. Düzenleyici, Package Recipe Encoder'ın yerleşimini izler. Malzemeler solda durur. Çıktılar sağda durur. Save, tarifi grubun bütün makinelerine aynı anda yazar. İki taraf aynı kalır.",
   "jei.packagedautoterminals.terminal.3": "Machines sekmesi, ağdaki hiçbir crafter'ın çalıştırmadığı her tarifi bildirir. Bu bildirimin altında ağdaki Package Crafter'ları listeler. Bir recipe holder en fazla yirmi tarif taşır, bu da Encoder'ın kendi sınırıdır.",
-  "jei.packagedautoterminals.wireless.1": "Kablosuz terminal, menzil içindeki her yerden aynı ekranı açar. Önce onu bir ME Security Terminal içinde bağla. Sonra onunla sağ tıkla, her iki elde de çalışır.",
+  "jei.packagedautoterminals.wireless.1": "Kablosuz terminal, menzil içindeki her yerden aynı ekranı açar. Önce onu bir ME Wireless Access Point içinde bağla. Sonra onunla sağ tıkla, her iki elde de çalışır.",
   "jei.packagedautoterminals.wireless.2": "Kablosuz terminal enerjiyi kendi deposundan çeker, AE2'nin diğer her kablosuz terminali gibi. Menzil dışında veya enerjisiz kaldığında ekran kapanır. Artık ulaşamadığı bir ağı göstermez.",
   "key.packagedautoterminals.category": "PackagedAuto Terminals",
-  "key.packagedautoterminals.open_terminal": "Kablosuz terminali aç",
+  "key.ae2.packagedautoterminals.open_terminal": "Kablosuz terminali aç",
   "tip.packagedautoterminals.terminal": "Bu terminal, ME ağındaki PackagedAuto makinelerini listeler",
   "tip.packagedautoterminals.terminal_use": "Yeni tarif için gruba sol tıkla. Tarifi düzenlemek için tarife sağ tıkla",
   "tip.packagedautoterminals.wireless": "Bu terminal aynı işi yapar, kablosuz",
   "tip.packagedautoterminals.wireless_holder": "Eğil + sağ tık: bir Recipe Holder elle düzenle",
-  "tip.packagedautoterminals.wireless_link": "Önce bir ME Security Terminal içinde bağla"
+  "tip.packagedautoterminals.wireless_link": "Önce bir ME Wireless Access Point içinde bağla"
 }

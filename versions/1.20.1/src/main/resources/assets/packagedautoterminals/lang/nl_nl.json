@@ -143,13 +143,13 @@
   "jei.packagedautoterminals.terminal.1": "Plaats dit onderdeel op een zijde van een ME-kabel. Klik er dan met rechts op. De terminal toont elke Packager, elke Unpackager en elke Packaging Provider van het netwerk. Hij voegt de machines die samen werken tot een groep samen.",
   "jei.packagedautoterminals.terminal.2": "Klik met links op een groepsrij. De editor opent op een nieuw recept. Klik met rechts op een receptrij om dat recept te bewerken. De editor volgt de indeling van de Package Recipe Encoder. De ingrediënten staan links. De uitvoer staat rechts. Save schrijft het recept tegelijk naar alle machines van de groep. De twee kanten blijven gelijk.",
   "jei.packagedautoterminals.terminal.3": "Het tabblad Machines meldt elk recept dat geen enkele crafter van het netwerk uitvoert. Onder dat verslag toont het de Package Crafters van het netwerk. Een recipe holder draagt hoogstens twintig recepten, wat de grens van de Encoder zelf is.",
-  "jei.packagedautoterminals.wireless.1": "De draadloze terminal opent hetzelfde scherm van overal binnen bereik. Koppel hem eerst in een ME Security Terminal. Klik er daarna met rechts mee. Het werkt in elke hand.",
+  "jei.packagedautoterminals.wireless.1": "De draadloze terminal opent hetzelfde scherm van overal binnen bereik. Koppel hem eerst in een ME Wireless Access Point. Klik er daarna met rechts mee. Het werkt in elke hand.",
   "jei.packagedautoterminals.wireless.2": "De draadloze terminal put uit zijn eigen energievoorraad, zoals elke andere draadloze terminal van AE2. Buiten bereik of zonder energie sluit het scherm. Het toont geen netwerk dat het niet meer bereikt.",
   "key.packagedautoterminals.category": "PackagedAuto Terminals",
-  "key.packagedautoterminals.open_terminal": "De draadloze terminal openen",
+  "key.ae2.packagedautoterminals.open_terminal": "De draadloze terminal openen",
   "tip.packagedautoterminals.terminal": "Deze terminal toont de PackagedAuto-machines van het ME-netwerk",
   "tip.packagedautoterminals.terminal_use": "Linkerklik op een groep voor een nieuw recept. Rechterklik op een recept om het te bewerken",
   "tip.packagedautoterminals.wireless": "Deze terminal doet hetzelfde werk, zonder kabel",
   "tip.packagedautoterminals.wireless_holder": "Sluipen + rechtsklik: bewerk een Recipe Holder met de hand",
-  "tip.packagedautoterminals.wireless_link": "Koppel hem eerst in een ME Security Terminal"
+  "tip.packagedautoterminals.wireless_link": "Koppel hem eerst in een ME Wireless Access Point"
 }

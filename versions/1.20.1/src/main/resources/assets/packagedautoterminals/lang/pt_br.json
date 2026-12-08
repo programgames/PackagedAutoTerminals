@@ -143,13 +143,13 @@
   "jei.packagedautoterminals.terminal.1": "Coloque esta peça em uma face de um cabo ME. Depois clique com o botão direito nela. O terminal lista cada Packager, cada Unpackager e cada Packaging Provider da rede. Ele reúne em um grupo as máquinas que trabalham juntas.",
   "jei.packagedautoterminals.terminal.2": "Clique com o botão esquerdo em uma linha de grupo. O editor abre em uma receita nova. Clique com o botão direito em uma linha de receita para editar essa receita. O editor segue o layout do Package Recipe Encoder. Os ingredientes ficam à esquerda. As saídas ficam à direita. Save grava a receita em todas as máquinas do grupo ao mesmo tempo. Os dois lados ficam iguais.",
   "jei.packagedautoterminals.terminal.3": "A aba Machines aponta cada receita que nenhum crafter da rede executa. Abaixo desse relatório ela lista os Package Crafters da rede. Um recipe holder carrega no máximo vinte receitas, que é o limite do próprio Encoder.",
-  "jei.packagedautoterminals.wireless.1": "O terminal sem fio abre a mesma tela de qualquer lugar dentro do alcance. Vincule-o primeiro em um ME Security Terminal. Depois clique com o botão direito com ele, em qualquer uma das mãos.",
+  "jei.packagedautoterminals.wireless.1": "O terminal sem fio abre a mesma tela de qualquer lugar dentro do alcance. Vincule-o primeiro em um ME Wireless Access Point. Depois clique com o botão direito com ele, em qualquer uma das mãos.",
   "jei.packagedautoterminals.wireless.2": "O terminal sem fio consome energia da própria reserva, como todo outro terminal sem fio do AE2. Fora de alcance ou sem energia, a tela fecha. Ela não mostra uma rede que não alcança mais.",
   "key.packagedautoterminals.category": "PackagedAuto Terminals",
-  "key.packagedautoterminals.open_terminal": "Abrir o terminal sem fio",
+  "key.ae2.packagedautoterminals.open_terminal": "Abrir o terminal sem fio",
   "tip.packagedautoterminals.terminal": "Este terminal lista as máquinas PackagedAuto da rede ME",
   "tip.packagedautoterminals.terminal_use": "Clique esquerdo em um grupo para uma receita nova. Clique direito em uma receita para editá-la",
   "tip.packagedautoterminals.wireless": "Este terminal faz o mesmo trabalho, sem cabo",
   "tip.packagedautoterminals.wireless_holder": "Agachado + clique direito: edita um Recipe Holder à mão",
-  "tip.packagedautoterminals.wireless_link": "Vincule-o primeiro em um ME Security Terminal"
+  "tip.packagedautoterminals.wireless_link": "Vincule-o primeiro em um ME Wireless Access Point"
 }

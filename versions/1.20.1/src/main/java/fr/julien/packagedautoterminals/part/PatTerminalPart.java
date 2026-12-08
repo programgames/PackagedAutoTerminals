@@ -15,7 +15,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-public final class PatTerminalPart extends AbstractDisplayPart {
+public final class PatTerminalPart extends AbstractDisplayPart implements fr.julien.packagedautoterminals.common.TerminalContext.Host {
     @PartModels
     private static final ResourceLocation SCREEN_OFF = new ResourceLocation(Reference.MOD_ID, "part/pat_terminal_off");
     @PartModels

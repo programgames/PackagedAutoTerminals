@@ -47,7 +47,7 @@ public final class PatEditorMenu extends AEBaseMenu {
     @GuiSync(6) public boolean refused;
     @GuiSync(7) public boolean valid;
 
-    public PatEditorMenu(int id, Inventory inventory, PatTerminalPart part, String dimension, BlockPos anchor) {
+    public PatEditorMenu(int id, Inventory inventory, TerminalContext.Host part, String dimension, BlockPos anchor) {
         super(PatMenus.EDITOR.get(), id, inventory, part);
         terminal = new TerminalContext(part);
         holderMode = dimension.isEmpty();

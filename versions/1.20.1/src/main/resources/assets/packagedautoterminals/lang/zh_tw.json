@@ -143,13 +143,13 @@
   "jei.packagedautoterminals.terminal.1": "把這個元件安裝在 ME 線纜的一個面上。然後右鍵點擊它。終端會列出網路中的每一台封包機、每一台解包機和每一台 Packaging Provider。它把協同工作的機器合併為一個分組。",
   "jei.packagedautoterminals.terminal.2": "左鍵點擊一行分組。編輯器會開啟一個新配方。右鍵點擊一行配方，即可編輯該配方。編輯器沿用封包配方編碼器的版面。原料在左。產物在右。Save 會把配方同時寫入該分組的所有機器。兩邊保持一致。",
   "jei.packagedautoterminals.terminal.3": "Machines 標籤會回報每一個網路中沒有任何合成器能執行的配方。在該回報下方，它列出網路中的封包合成器。一個封包配方儲存器最多帶二十個配方，這是編碼器本身的上限。",
-  "jei.packagedautoterminals.wireless.1": "無線終端可在範圍內的任何位置開啟同一個畫面。請先在 ME 安全終端中綁定。然後用任一隻手右鍵點擊。",
+  "jei.packagedautoterminals.wireless.1": "無線終端可在範圍內的任何位置開啟同一個畫面。請先在 ME 無線存取點中綁定。然後用任一隻手右鍵點擊。",
   "jei.packagedautoterminals.wireless.2": "無線終端從自身的電力儲備取電，與 AE2 的其他無線終端一樣。超出範圍或電力耗盡時，畫面會關閉。它不會顯示一個已經搆不到的網路。",
   "key.packagedautoterminals.category": "封包合成終端（PackagedAuto Terminals）",
-  "key.packagedautoterminals.open_terminal": "開啟無線終端",
+  "key.ae2.packagedautoterminals.open_terminal": "開啟無線終端",
   "tip.packagedautoterminals.terminal": "該終端列出 ME 網路中的 PackagedAuto 機器",
   "tip.packagedautoterminals.terminal_use": "左鍵點擊分組新建配方，右鍵點擊配方進行編輯",
   "tip.packagedautoterminals.wireless": "同樣的終端，不需要線纜",
   "tip.packagedautoterminals.wireless_holder": "潛行 + 右鍵：手動編輯封包配方儲存器",
-  "tip.packagedautoterminals.wireless_link": "請先在 ME 安全終端中綁定"
+  "tip.packagedautoterminals.wireless_link": "請先在 ME 無線存取點中綁定"
 }

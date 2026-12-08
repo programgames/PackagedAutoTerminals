@@ -22,7 +22,7 @@ public final class PatMenus {
     public static final RegistryObject<MenuType<PatTerminalMenu>> TERMINAL = MENUS.register("terminal",
             () -> IForgeMenuType.create((id, inventory, buffer) -> {
                 var locator = MenuLocators.readFromPacket(buffer);
-                var part = locator.locate(inventory.player, PatTerminalPart.class);
+                var part = locator.locate(inventory.player, TerminalContext.Host.class);
                 var menu = new PatTerminalMenu(id, inventory, part);
                 menu.setLocator(locator);
                 menu.setReturnedFromSubScreen(buffer.readBoolean());
@@ -33,7 +33,7 @@ public final class PatMenus {
             () -> IForgeMenuType.create((id, inventory, buffer) -> {
                 if (buffer.readBoolean()) return new PatEditorMenu(id,inventory,null,"",net.minecraft.core.BlockPos.ZERO);
                 var locator = MenuLocators.readFromPacket(buffer);
-                var part = locator.locate(inventory.player, PatTerminalPart.class);
+                var part = locator.locate(inventory.player, TerminalContext.Host.class);
                 var menu = new PatEditorMenu(id, inventory, part, buffer.readUtf(), buffer.readBlockPos());
                 menu.setLocator(locator);
                 return menu;
@@ -54,7 +54,7 @@ public final class PatMenus {
     public static void registerOpener() {
         MenuOpener.addOpener(TERMINAL.get(), (player, locator, returning) -> {
             if (!(player instanceof ServerPlayer serverPlayer)) return false;
-            var part = locator.locate(player, PatTerminalPart.class);
+            var part = locator.locate(player, TerminalContext.Host.class);
             if (part == null || !new TerminalContext(part).canUse(player)) return false;
             var provider = new SimpleMenuProvider((id, inventory, user) -> {
                 var menu = new PatTerminalMenu(id, inventory, part);

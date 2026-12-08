@@ -23,6 +23,9 @@ public final class PackagedAutoTerminals {
         PatCreativeTab.TABS.register(bus);
         PatMenus.MENUS.register(bus);
         PatNetwork.register();
-        bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(PatMenus::registerOpener));
+        bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            PatMenus.registerOpener();
+            PatItems.WIRELESS_TERMINAL.get().register();
+        }));
     }
 }

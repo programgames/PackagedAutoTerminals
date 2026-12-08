@@ -12,8 +12,8 @@ public final class PatItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Reference.MOD_ID);
     public static final RegistryObject<PartItem<PatTerminalPart>> TERMINAL = ITEMS.register("pat_terminal",
             () -> new PartItem<>(new Item.Properties(), PatTerminalPart.class, PatTerminalPart::new));
-    public static final RegistryObject<Item> WIRELESS_TERMINAL = ITEMS.register("wireless_pat_terminal",
-            () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<fr.julien.packagedautoterminals.item.WirelessPatTerminalItem> WIRELESS_TERMINAL = ITEMS.register("wireless_pat_terminal",
+            () -> new fr.julien.packagedautoterminals.item.WirelessPatTerminalItem(new Item.Properties()));
 
     private PatItems() {}
 }

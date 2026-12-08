@@ -143,13 +143,13 @@
   "jei.packagedautoterminals.terminal.1": "Pose cette pièce sur une face d'un câble ME. Puis fais un clic droit dessus. Le terminal liste chaque Packager, chaque Unpackager et chaque Packaging Provider du réseau. Il réunit en un groupe les machines qui travaillent ensemble.",
   "jei.packagedautoterminals.terminal.2": "Fais un clic gauche sur une ligne de groupe. L'éditeur s'ouvre sur une nouvelle recette. Fais un clic droit sur une ligne de recette pour modifier cette recette. L'éditeur suit la disposition du Package Recipe Encoder. Les ingrédients sont à gauche. Les sorties sont à droite. Save écrit la recette dans toutes les machines du groupe en même temps. Les deux côtés restent identiques.",
   "jei.packagedautoterminals.terminal.3": "L'onglet Machines signale chaque recette qu'aucun crafter du réseau n'exécute. Il liste les Package Crafters du réseau sous ce rapport. Un porte-recettes porte vingt recettes au maximum, ce qui est la limite de l'Encodeur lui-même.",
-  "jei.packagedautoterminals.wireless.1": "Le terminal sans fil ouvre le même écran depuis n'importe où dans la portée. Lie-le d'abord dans un terminal de sécurité ME. Ensuite, fais un clic droit avec, dans l'une ou l'autre main.",
+  "jei.packagedautoterminals.wireless.1": "Le terminal sans fil ouvre le même écran depuis n'importe où dans la portée. Lie-le d'abord dans un point d’accès sans fil ME. Ensuite, fais un clic droit avec, dans l'une ou l'autre main.",
   "jei.packagedautoterminals.wireless.2": "Le terminal sans fil puise dans sa propre réserve d'énergie, comme tout autre terminal sans fil d'AE2. Hors de portée ou sans énergie, l'écran se ferme. Il ne montre pas un réseau qu'il n'atteint plus.",
   "key.packagedautoterminals.category": "PackagedAuto Terminals",
-  "key.packagedautoterminals.open_terminal": "Ouvrir le terminal sans fil",
+  "key.ae2.packagedautoterminals.open_terminal": "Ouvrir le terminal sans fil",
   "tip.packagedautoterminals.terminal": "Ce terminal liste les machines PackagedAuto du réseau ME",
   "tip.packagedautoterminals.terminal_use": "Clic gauche sur un groupe pour une nouvelle recette. Clic droit sur une recette pour la modifier",
   "tip.packagedautoterminals.wireless": "Ce terminal fait le même travail, sans câble",
   "tip.packagedautoterminals.wireless_holder": "Accroupi + clic droit : modifie un porte-recettes à la main",
-  "tip.packagedautoterminals.wireless_link": "Lie-le d'abord dans un terminal de sécurité ME"
+  "tip.packagedautoterminals.wireless_link": "Lie-le d'abord dans un point d’accès sans fil ME"
 }
