@@ -102,10 +102,27 @@ final class TerminalListing {
                         contains(stack.getHoverName().getString(),word)));
     }
 
-    private static String crafterName(ProviderPairing.Group group) {
-        return group.recipes.stream().map(r -> CrafterTypes.iconFor(r.getRecipeType()))
-                .filter(s -> !s.isEmpty()).map(s -> s.getHoverName().getString()).findFirst().orElse("");
+    private static IPackageRecipeType crafterType(ProviderPairing.Group group) {
+        IPackageRecipeType found=null;
+        String machine=null;
+        for (var recipe:group.recipes) {
+            var type=recipe.getRecipeType();
+            var next=CrafterTypes.machineClassFor(type);
+            if (next==null) continue;
+            if (machine!=null && !machine.equals(next)) return null;
+            machine=next;
+            found=type;
+        }
+        return found;
     }
+
+    private static String crafterName(ProviderPairing.Group group) {
+        var icon=CrafterTypes.iconFor(crafterType(group));
+        return icon.isEmpty()?"":icon.getHoverName().getString();
+    }
+
+    record CrafterBadge(ItemStack icon,boolean present) {}
+    final Map<ProviderPairing.Group,CrafterBadge> badges=new IdentityHashMap<>();
 
     List<Row> patterns(SearchQuery query, Set<String> expanded, boolean problems, int sort) {
         targets.clear();
@@ -124,18 +141,25 @@ final class TerminalListing {
             var positions = group.machines.stream().filter(m -> m.dimension.equals(first.dimension)).map(m -> m.pos).toList();
             String hint = label("expand_hint");
             if (group.state() == ProviderPairing.State.MISSING_ROLE) hint = label("join_hint");
+            var type=crafterType(group);
+            var icon=CrafterTypes.iconFor(type);
+            if (!icon.isEmpty()) {
+                boolean present=machines.stream().anyMatch(m -> m.machineClass().equals(CrafterTypes.machineClassFor(type)));
+                badges.put(group,new CrafterBadge(icon,present));
+                hint+="\n"+label(present?"machine_used":"machine_absent",icon.getHoverName().getString());
+            }
             rows.add(new Row(name,new ItemStack(ForgeRegistries.ITEMS.getValue(first.icon)),status(group),warning,hint,group,positions,first.dimension));
             targets.put(rows.get(rows.size()-1),new Target(first,-1));
             if (!query.isEmpty() || expanded.contains(key(group))) {
                 for (var recipe : found) {
                     var outputs = recipe.getOutputs();
-                    var icon = outputs.stream().filter(s -> !s.isEmpty()).findFirst().orElse(ItemStack.EMPTY);
+                    var resultIcon = outputs.stream().filter(s -> !s.isEmpty()).findFirst().orElse(ItemStack.EMPTY);
                     String output = outputs.stream().filter(s -> !s.isEmpty()).map(s -> s.getCount() + " × " + s.getHoverName().getString())
                             .collect(java.util.stream.Collectors.joining(", "));
                     var missing = group.missingRole(recipe);
                     String help = missing == null ? recipe.getRecipeType().getName().toString()
                             : label("missing_help",label(missing == ProviderRole.PACKAGER ? "role_packager" : "role_unpackager"));
-                    rows.add(new Row(output.isEmpty() ? label("no_output") : output,icon,"",missing != null,help,null,List.of(),""));
+                    rows.add(new Row(output.isEmpty() ? label("no_output") : output,resultIcon,recipe.getRecipeType().getShortDisplayName().getString(),missing != null,help,null,List.of(),""));
                     var carrier = group.carriers(recipe).get(0);
                     targets.put(rows.get(rows.size()-1),new Target(carrier,carrier.recipes.indexOf(recipe)));
                 }

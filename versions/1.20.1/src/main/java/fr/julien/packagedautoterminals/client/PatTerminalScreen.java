@@ -28,7 +28,7 @@ public final class PatTerminalScreen extends AEBaseScreen<PatTerminalMenu> {
     private static final String[] SORT = {"sort_name","sort_machine","sort_recipes"};
     private final Scrollbar scroll = widgets.addScrollBar("scrollbar");
     private final Set<String> expanded = new HashSet<>();
-    private int visible, sort;
+    private int visible, sort, matches;
     private boolean machines, problems, dirty = true;
     private long revision = -1;
     private EditBox search;
@@ -83,6 +83,8 @@ public final class PatTerminalScreen extends AEBaseScreen<PatTerminalMenu> {
         if (!dirty) return;
         var query = SearchQuery.parse(search.getValue());
         rows = machines ? listing.machineRows(query,problems,sort) : listing.patterns(query,expanded,problems,sort);
+        matches=(int)rows.stream().filter(r -> machines ? !r.positions().isEmpty() :
+                listing.targets.containsKey(r) && listing.targets.get(r).recipe()>=0).count();
         scroll.setRange(0,Math.max(0,rows.size()-visible),2);
         dirty = false;
     }
@@ -116,6 +118,7 @@ public final class PatTerminalScreen extends AEBaseScreen<PatTerminalMenu> {
             var row = rows.get(start+i);
             int top = LIST_TOP + ROW*i;
             boolean hovered = x>=8 && x<296 && y>=top && y<top+ROW;
+            if (((start+i)&1)!=0) g.fill(9,top+1,295,top+ROW-1,0x10202028);
             if (hovered) g.fill(9,top+1,295,top+ROW-1,0x307db4c4);
             boolean group = row.group()!=null;
             if (group) {
@@ -126,6 +129,12 @@ public final class PatTerminalScreen extends AEBaseScreen<PatTerminalMenu> {
             if (!row.positions().isEmpty()) sprite(g,281,top+3,330,4,12,12);
             int color = row.warning()?WARNING:INK;
             int right = 277;
+            var badge=listing.badges.get(row.group());
+            if (badge!=null) {
+                g.renderItem(badge.icon(),260,top+1);
+                if (!badge.present()) g.fill(260,top+1,276,top+17,0x80502020);
+                right-=20;
+            }
             if (!row.status().isEmpty()) {
                 String status = font.plainSubstrByWidth(row.status(),105);
                 int w = font.width(status);
@@ -145,6 +154,10 @@ public final class PatTerminalScreen extends AEBaseScreen<PatTerminalMenu> {
         String statusText=menu.feedback.getString();
         g.drawString(font,font.plainSubstrByWidth(statusText.isEmpty()?summary:statusText,298),12,LIST_TOP+ROW*visible+6,
                 !statusText.isEmpty() && menu.refused?WARNING:INK,false);
+        if (!search.getValue().isBlank() && statusText.isEmpty()) {
+            String found=label(matches==1?"result":"results",matches);
+            g.drawString(font,found,308-font.width(found),LIST_TOP+ROW*visible+6,INK,false);
+        }
         if (y>=22 && y<44 && x>=230 && x<250) tooltip=label("open_holders");
         if (y>=22 && y<44 && x>=256 && x<278) tooltip=label(SORT[sort]);
         if (y>=22 && y<44 && x>=279 && x<301) tooltip=label("filter_problems");

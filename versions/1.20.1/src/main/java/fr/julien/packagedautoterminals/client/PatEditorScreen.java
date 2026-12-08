@@ -14,11 +14,12 @@ import thelm.packagedauto.api.IPackageRecipeType;
 import thelm.packagedauto.api.PackagedAutoApi;
 
 public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
-    private EditBox amount, name, factor;
+    private EditBox name, factor;
+    private AmountPanel panel;
     private String previousName;
     private boolean scaling;
     private Button multiply, divide;
-    private Button ratioButton, save;
+    private Button save;
     private int amountSlot = -1;
     private boolean keepRatio;
     private long confirmLeave, confirmDelete;
@@ -49,13 +50,6 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
         button(195,235,55,label("back"),this::back);
         button(190,92,29,Component.literal("<"),() -> menu.changeType(true));
         button(220,92,29,Component.literal(">"),() -> menu.changeType(false));
-        amount = addRenderableWidget(new EditBox(font,leftPos+8,topPos+5,73,14,label("set")));
-        amount.setMaxLength(10);
-        amount.setFilter(value -> value.chars().allMatch(Character::isDigit));
-        ratioButton = button(85,4,85,label("keep_ratio"),() -> {
-            keepRatio=!keepRatio;
-            ratioButton.setMessage(Component.literal(keepRatio ? "✓ " : "").append(label("keep_ratio")));
-        });
         closeAmount();
         if (!menu.holderMode) {
             name=addRenderableWidget(new EditBox(font,leftPos+8,topPos+5,158,13,label("name_hint")));
@@ -87,7 +81,7 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
     @Override public void containerTick() {
         super.containerTick();
         save.active=menu.valid;
-        amount.tick();
+        if (panel!=null) panel.input.tick();
         if (name!=null && !menu.groupName.equals(previousName)) {
             previousName=menu.groupName;
             name.setValue(previousName);
@@ -96,10 +90,22 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
 
     private void closeAmount() {
         amountSlot=-1;
-        amount.visible=false;
-        ratioButton.visible=false;
-        if (name!=null) name.visible=true;
+        if (panel!=null) keepRatio=panel.ratio;
+        panel=null;
         setFocused(null);
+    }
+
+    public java.util.List<net.minecraft.client.renderer.Rect2i> extraAreas() {
+        return panel==null?java.util.List.of():java.util.List.of(panel.bounds);
+    }
+
+    @Override public void render(GuiGraphics g,int mx,int my,float partial) {
+        super.render(g,mx,my,partial);
+        if (panel!=null) panel.render(g,mx,my,partial);
+    }
+
+    @Override public boolean charTyped(char character,int mods) {
+        return panel!=null ? panel.input.charTyped(character,mods) : super.charTyped(character,mods);
     }
 
     private void back() {
@@ -123,19 +129,35 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
         var type=currentType();
         if (type!=null) {
             g.drawString(font,font.plainSubstrByWidth(type.getShortDisplayName().getString(),65),188,76,0x303038,false);
+            var machine=fr.julien.packagedautoterminals.common.CrafterTypes.iconFor(type);
+            if (!machine.isEmpty()) {
+                g.renderItem(machine,171,94);
+                if (mx-ox>=171 && mx-ox<187 && my-oy>=94 && my-oy<110) g.renderTooltip(font,machine,mx-ox,my-oy);
+            }
             for (int i=0;i<90;i++) {
                 var slot=menu.getSlot(i);
                 if (!type.getEnabledSlots().contains(i) && slot.getItem().isEmpty()) {
                     g.fill(slot.x,slot.y,slot.x+16,slot.y+16,0x60404048);
                 }
                 int count=slotAmount(i);
-                if (count>1) g.renderItemDecorations(font,slot.getItem(),slot.x,slot.y,String.valueOf(count));
+                if (slot.getItem().getItem() instanceof thelm.packagedauto.api.IVolumePackageItem) {
+                    var buckets=java.math.BigDecimal.valueOf(count,3).stripTrailingZeros();
+                    String text=buckets.compareTo(java.math.BigDecimal.valueOf(1000))>=0
+                            ? buckets.movePointLeft(3).stripTrailingZeros().toPlainString()+"K" : buckets.toPlainString();
+                    g.pose().pushPose();
+                    g.pose().translate(slot.x+16,slot.y+16,200);
+                    float scale=Math.min(0.75f,16.0f/Math.max(1,font.width(text)));
+                    g.pose().scale(scale,scale,1);
+                    g.drawString(font,text,-font.width(text),-8,0xffffff,true);
+                    g.pose().popPose();
+                } else if (count>1) g.renderItemDecorations(font,slot.getItem(),slot.x,slot.y,String.valueOf(count));
             }
         }
         int limit=tabCount();
         for (int i=0;i<Math.min(20,limit-page);i++) {
             int tab=i+page, x=8+i%10*18, y=32+i/10*18;
             if (tab == (menu.selected < 0 ? menu.recipeCount : menu.selected)) g.renderOutline(x-1,y-1,18,18,0xff388c46);
+            if (menu.dirty && tab==(menu.selected<0?menu.recipeCount:menu.selected)) g.fill(x+12,y,x+16,y+4,0xffcb3437);
             if (tab<menu.recipeCount) {
                 var icon=menu.tabIcons.getStackInSlot(tab);
                 if (!icon.isEmpty()) g.renderItem(icon,x,y);
@@ -156,7 +178,7 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
 
     @Override public boolean mouseClicked(double mx,double my,int button) {
         int x=(int)mx-leftPos, y=(int)my-topPos;
-        if (amountSlot>=0 && !(x>=7 && x<171 && y>=3 && y<20)) closeAmount();
+        if (panel!=null) { panel.click(mx,my,button); return true; }
         if (button==0 && y>=32 && y<68) {
             if (x>=188 && x<211 && tabCount()>20) { page=page==0?1:0; return true; }
             if (x>=8 && x<188) {
@@ -166,23 +188,28 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
             }
         }
         var slot=getSlotUnderMouse();
-        if (button==2 && slot!=null && slot.index<90 && slot.hasItem()) {
+        if (slot!=null && slot.index<90 && slot.hasItem() && (button==2 || button==0 && menu.getCarried().isEmpty())) {
+            if (!EditorInventory.editable(currentType(),slot.index)) return true;
             amountSlot=slot.index;
-            if (name!=null) name.visible=false;
-            amount.visible=true;
-            ratioButton.visible=true;
-            amount.setValue(Integer.toString(slotAmount(slot.index)));
-            amount.setHighlightPos(0);
-            setFocused(amount);
+            int px=Math.max(0,Math.min(width-128,(int)mx+8));
+            int py=Math.max(0,Math.min(height-107,(int)my-107));
+            var stack=slot.getItem();
+            panel=new AmountPanel(font,px,py,stack.getHoverName().getString(),slotAmount(slot.index),
+                    stack.getItem() instanceof thelm.packagedauto.api.IVolumePackageItem,keepRatio,count -> {
+                        menu.changeAmount(amountSlot,count,panel.ratio);
+                        closeAmount();
+                    },this::closeAmount);
             return true;
         }
         return super.mouseClicked(mx,my,button);
     }
 
     @Override public boolean mouseScrolled(double x,double y,double delta) {
+        if (panel!=null) return true;
         var slot=getSlotUnderMouse();
         if (slot!=null && slot.index<90 && slot.hasItem() && delta!=0) {
-            int step=hasControlDown()?64:hasShiftDown()?10:1;
+            boolean fluid=slot.getItem().getItem() instanceof thelm.packagedauto.api.IVolumePackageItem;
+            int step=fluid ? (hasControlDown()?10000:hasShiftDown()?1000:100) : (hasControlDown()?64:hasShiftDown()?10:1);
             menu.changeAmount(slot.index,Math.max(1,slotAmount(slot.index)+(delta>0?step:-step)),false);
             return true;
         }
@@ -190,22 +217,19 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
     }
 
     @Override public boolean keyPressed(int key,int scan,int mods) {
+        if (panel!=null) { panel.key(key,scan,mods); return true; }
         if (key==GLFW.GLFW_KEY_ESCAPE) {
             if (scaling) showScale(false);
-            else if (name!=null && name.isFocused()) setFocused(null);
-            else if (amountSlot>=0) closeAmount(); else back();
+            else if (name!=null && name.isFocused()) back();
+            else back();
             return true;
         }
         if (key==GLFW.GLFW_KEY_ENTER || key==GLFW.GLFW_KEY_KP_ENTER) {
-            if (amountSlot>=0) {
-                try { menu.changeAmount(amountSlot,Integer.parseInt(amount.getValue()),keepRatio); }
-                catch (NumberFormatException ignored) { return true; }
-                closeAmount();
-            } else if (name!=null && name.isFocused()) {
+            if (name!=null && name.isFocused()) {
                 menu.requestRename(name.getValue());
                 setFocused(null);
             } else if (scaling) applyFactor(1);
-            else menu.action("save");
+            else if (save.active) menu.action("save");
             return true;
         }
         return super.keyPressed(key,scan,mods);

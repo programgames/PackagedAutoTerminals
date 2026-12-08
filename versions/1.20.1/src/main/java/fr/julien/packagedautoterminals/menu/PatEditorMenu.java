@@ -58,6 +58,7 @@ public final class PatEditorMenu extends AEBaseMenu {
             final int index = i;
             // Keep the vanilla slot packet count at one. The data slot carries the displayed amount.
             addSlot(new FakeSlot(editor, i) {
+                @Override public boolean canSetFilterTo(ItemStack stack) { return false; }
                 @Override public ItemStack getItem() {
                     var value = super.getItem();
                     return value.isEmpty() ? ItemStack.EMPTY : value.copyWithCount(1);
@@ -294,7 +295,8 @@ public final class PatEditorMenu extends AEBaseMenu {
         if (changed==0) { tell(true,"scale_nothing"); return; }
         var duplicate=RecipeScale.firstDuplicate(to);
         if (duplicate!=null) { tell(true,"scale_collision",duplicate[0]+1,duplicate[1]+1); return; }
-        var next=from.contains(original)?to.get(from.indexOf(original)):null;
+        int originalIndex = original == null ? -1 : from.indexOf(original);
+        var next = originalIndex < 0 ? null : to.get(originalIndex);
         if (holderMode) {
             for (int i=0;i<2;i++) {
                 var copy=holders.getItem(i).copy();

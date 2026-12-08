@@ -34,7 +34,11 @@ public final class EditorInventory implements InternalInventory {
     }
 
     public boolean editable(int index) {
-        return index >= 0 && index < PREVIEW && (index < INPUTS || type.canSetOutput())
+        return editable(type,index);
+    }
+
+    public static boolean editable(IPackageRecipeType type,int index) {
+        return type!=null && index >= 0 && index < PREVIEW && (index < INPUTS || type.canSetOutput())
                 && type.getEnabledSlots().contains(index);
     }
 
@@ -50,6 +54,22 @@ public final class EditorInventory implements InternalInventory {
         }
         if (!editable(slot) || !allowed(type) || stack.getCount() > MAX_COUNT) return;
         stacks.set(slot, stack.copy());
+        rebuild();
+    }
+
+    public static boolean accepts(IPackageRecipeType type, java.util.Map<Integer,ItemStack> contents) {
+        if (!allowed(type) || contents.isEmpty() || contents.size()>PREVIEW) return false;
+        for (var entry:contents.entrySet()) {
+            if (!editable(type,entry.getKey()) || entry.getValue()==null || entry.getValue().getCount()>MAX_COUNT) return false;
+        }
+        return true;
+    }
+
+    public void fill(IPackageRecipeType next,java.util.Map<Integer,ItemStack> contents) {
+        if (!accepts(next,contents)) return;
+        type=next;
+        Collections.fill(stacks,ItemStack.EMPTY);
+        contents.forEach((slot,stack) -> stacks.set(slot,stack.copy()));
         rebuild();
     }
 
@@ -89,7 +109,8 @@ public final class EditorInventory implements InternalInventory {
     }
 
     public String changeAmount(int slot, int count, boolean ratio) {
-        if (!editable(slot) || stacks.get(slot).isEmpty() || count < 1) return "invalid";
+        if (!editable(slot) || stacks.get(slot).isEmpty() || count < 0) return "invalid";
+        if (count==0) { setItemDirect(slot,ItemStack.EMPTY); return null; }
         if (!type.canSetOutput()) return "amount_locked";
         int before = amount(stacks.get(slot));
         if (before <= 0) return "invalid";
