@@ -31,12 +31,23 @@ public final class PatMenus {
 
     public static final RegistryObject<MenuType<PatEditorMenu>> EDITOR = MENUS.register("editor",
             () -> IForgeMenuType.create((id, inventory, buffer) -> {
+                if (buffer.readBoolean()) return new PatEditorMenu(id,inventory,null,"",net.minecraft.core.BlockPos.ZERO);
                 var locator = MenuLocators.readFromPacket(buffer);
                 var part = locator.locate(inventory.player, PatTerminalPart.class);
                 var menu = new PatEditorMenu(id, inventory, part, buffer.readUtf(), buffer.readBlockPos());
                 menu.setLocator(locator);
                 return menu;
             }));
+
+    public static void openHolders(ServerPlayer player) {
+        if (!fr.julien.packagedautoterminals.config.PatConfig.PORTABLE_ENCODER.get()) {
+            player.displayClientMessage(Component.translatable("gui.packagedautoterminals.portable_disabled"),true);
+            return;
+        }
+        NetworkHooks.openScreen(player,new SimpleMenuProvider((id,inv,user) ->
+                new PatEditorMenu(id,inv,null,"",net.minecraft.core.BlockPos.ZERO),
+                Component.translatable("gui.packagedautoterminals.editor")),buf -> buf.writeBoolean(true));
+    }
 
     private PatMenus() {}
 

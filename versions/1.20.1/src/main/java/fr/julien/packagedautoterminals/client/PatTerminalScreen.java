@@ -106,6 +106,7 @@ public final class PatTerminalScreen extends AEBaseScreen<PatTerminalMenu> {
         if (!search.getValue().isEmpty()) sprite(g,284,6,370,90,10,10);
         tab(g,8,"tab_patterns",!machines);
         if (menu.machinesTab) tab(g,104,"tab_machines",machines);
+        sprite(g,234,27,356,90,10,10);
         sprite(g,261,27,384,90,12,12);
         if (problems) g.fill(281,24,299,42,0xffdbac76);
         sprite(g,284,27,400,90,12,12);
@@ -141,7 +142,10 @@ public final class PatTerminalScreen extends AEBaseScreen<PatTerminalMenu> {
         }
         int count = listing.providerCount;
         String summary = label(count==1?"summary_machine":"summary_machines",count) + " · " + TerminalListing.quantity(listing.recipeCount);
-        g.drawString(font,summary,12,LIST_TOP+ROW*visible+6,INK,false);
+        String statusText=menu.feedback.getString();
+        g.drawString(font,font.plainSubstrByWidth(statusText.isEmpty()?summary:statusText,298),12,LIST_TOP+ROW*visible+6,
+                !statusText.isEmpty() && menu.refused?WARNING:INK,false);
+        if (y>=22 && y<44 && x>=230 && x<250) tooltip=label("open_holders");
         if (y>=22 && y<44 && x>=256 && x<278) tooltip=label(SORT[sort]);
         if (y>=22 && y<44 && x>=279 && x<301) tooltip=label("filter_problems");
         if (y>=4 && y<18 && x>=150 && x<296) tooltip=label("search_hint_mod")+"\n"+label("search_hint_type");
@@ -167,7 +171,14 @@ public final class PatTerminalScreen extends AEBaseScreen<PatTerminalMenu> {
             if (index < rows.size()) {
                 var target = listing.targets.get(rows.get(index));
                 if (!machines && target != null) {
-                    menu.edit(target.provider(),button == 0 ? -1 : target.recipe());
+                    if (hasShiftDown() && button==0 && (rows.get(index).group()!=null)) {
+                        menu.rowAction(target.provider(),-1,PatTerminalMenu.Operation.RETURN);
+                    } else if (hasShiftDown() && button==1 && target.recipe()>=0) {
+                        menu.rowAction(target.provider(),target.recipe(),PatTerminalMenu.Operation.DELETE);
+                    } else if (button==0 && x>=200 && (rows.get(index).group()!=null)
+                            && rows.get(index).group().fix()!=fr.julien.packagedautoterminals.common.ProviderPairing.Fix.NONE) {
+                        menu.rowAction(target.provider(),-1,PatTerminalMenu.Operation.REPAIR);
+                    } else menu.edit(target.provider(),button == 0 ? -1 : target.recipe());
                     return true;
                 }
             }
@@ -181,6 +192,7 @@ public final class PatTerminalScreen extends AEBaseScreen<PatTerminalMenu> {
             if (y>=22 && y<44) {
                 if (x>=8 && x<100) machines=false;
                 else if (x>=104 && x<196 && menu.machinesTab) machines=true;
+                else if (x>=230 && x<250) { menu.openHolders(); return true; }
                 else if (x>=256 && x<278) sort=(sort+1)%SORT.length;
                 else if (x>=279 && x<301) problems=!problems;
                 else return super.mouseClicked(mouseX,mouseY,button);

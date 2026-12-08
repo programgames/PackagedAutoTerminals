@@ -14,7 +14,10 @@ import thelm.packagedauto.api.IPackageRecipeType;
 import thelm.packagedauto.api.PackagedAutoApi;
 
 public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
-    private EditBox amount;
+    private EditBox amount, name, factor;
+    private String previousName;
+    private boolean scaling;
+    private Button multiply, divide;
     private Button ratioButton, save;
     private int amountSlot = -1;
     private boolean keepRatio;
@@ -54,18 +57,48 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
             ratioButton.setMessage(Component.literal(keepRatio ? "✓ " : "").append(label("keep_ratio")));
         });
         closeAmount();
+        if (!menu.holderMode) {
+            name=addRenderableWidget(new EditBox(font,leftPos+8,topPos+5,158,13,label("name_hint")));
+            name.setMaxLength(32);
+            name.setHint(label("name_hint"));
+        } else button(114,3,54,label("holder_sync"),() -> menu.action("sync"));
+        factor=addRenderableWidget(new EditBox(font,leftPos+172,topPos+24,32,14,label("scale_title")));
+        factor.setValue("2");
+        factor.setFilter(v -> v.length()<=2 && v.chars().allMatch(Character::isDigit));
+        multiply=button(206,24,20,Component.literal("\u00d7"),() -> applyFactor(1));
+        divide=button(228,24,20,Component.literal("\u00f7"),() -> applyFactor(-1));
+        button(216,4,34,Component.literal("\u00d7N"),() -> showScale(!scaling));
+        showScale(false);
+    }
+
+    private void showScale(boolean show) {
+        scaling=show;
+        factor.visible=show;
+        multiply.visible=show;
+        divide.visible=show;
+        if (show) setFocused(factor);
+    }
+
+    private void applyFactor(int sign) {
+        if (!factor.getValue().isEmpty()) menu.requestScale(sign*Integer.parseInt(factor.getValue()));
+        showScale(false);
     }
 
     @Override public void containerTick() {
         super.containerTick();
         save.active=menu.valid;
         amount.tick();
+        if (name!=null && !menu.groupName.equals(previousName)) {
+            previousName=menu.groupName;
+            name.setValue(previousName);
+        }
     }
 
     private void closeAmount() {
         amountSlot=-1;
         amount.visible=false;
         ratioButton.visible=false;
+        if (name!=null) name.visible=true;
         setFocused(null);
     }
 
@@ -86,6 +119,7 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
     }
 
     @Override public void drawFG(GuiGraphics g,int ox,int oy,int mx,int my) {
+        if (menu.holderMode && menu.drift) g.drawString(font,label("holder_drift"),8,21,0x982D21,false);
         var type=currentType();
         if (type!=null) {
             g.drawString(font,font.plainSubstrByWidth(type.getShortDisplayName().getString(),65),188,76,0x303038,false);
@@ -134,6 +168,7 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
         var slot=getSlotUnderMouse();
         if (button==2 && slot!=null && slot.index<90 && slot.hasItem()) {
             amountSlot=slot.index;
+            if (name!=null) name.visible=false;
             amount.visible=true;
             ratioButton.visible=true;
             amount.setValue(Integer.toString(slotAmount(slot.index)));
@@ -156,7 +191,9 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
 
     @Override public boolean keyPressed(int key,int scan,int mods) {
         if (key==GLFW.GLFW_KEY_ESCAPE) {
-            if (amountSlot>=0) closeAmount(); else back();
+            if (scaling) showScale(false);
+            else if (name!=null && name.isFocused()) setFocused(null);
+            else if (amountSlot>=0) closeAmount(); else back();
             return true;
         }
         if (key==GLFW.GLFW_KEY_ENTER || key==GLFW.GLFW_KEY_KP_ENTER) {
@@ -164,7 +201,11 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
                 try { menu.changeAmount(amountSlot,Integer.parseInt(amount.getValue()),keepRatio); }
                 catch (NumberFormatException ignored) { return true; }
                 closeAmount();
-            } else menu.action("save");
+            } else if (name!=null && name.isFocused()) {
+                menu.requestRename(name.getValue());
+                setFocused(null);
+            } else if (scaling) applyFactor(1);
+            else menu.action("save");
             return true;
         }
         return super.keyPressed(key,scan,mods);

@@ -26,6 +26,10 @@ public final class PatTerminalMenu extends AEBaseMenu {
     private final TerminalFrame.Receiver receiver = new TerminalFrame.Receiver();
     private final Map<String, CompoundTag> rows = new HashMap<>();
     private int ticks;
+    private final SecondClick confirmation=new SecondClick(3000);
+    @GuiSync(2) public net.minecraft.network.chat.Component feedback=net.minecraft.network.chat.Component.empty();
+    @GuiSync(3) public boolean refused;
+
     private long revision;
     @GuiSync(1)
     public boolean machinesTab;
@@ -34,6 +38,10 @@ public final class PatTerminalMenu extends AEBaseMenu {
         super(PatMenus.TERMINAL.get(), id, inventory, part);
         terminal = new TerminalContext(part);
         createPlayerInventorySlots(inventory);
+        registerClientAction("holders",() -> {
+            if (getPlayer() instanceof ServerPlayer player && stillValid(player)) PatMenus.openHolders(player);
+        });
+        registerClientAction("row",RowAction.class,this::act);
         registerClientAction("editor", Selection.class, this::openEditor);
     }
 
@@ -79,6 +87,82 @@ public final class PatTerminalMenu extends AEBaseMenu {
         });
     }
 
+    public enum Operation { REPAIR, RETURN, DELETE }
+    public record RowAction(Selection target, Operation operation) {}
+
+    public void openHolders() { sendClientAction("holders"); }
+
+    public void rowAction(ProviderSnapshot anchor,int index,Operation operation) {
+        String key="p/"+anchor.dimension+"/"+anchor.pos.asLong();
+        var row=rows.get(key);
+        if (row!=null) sendClientAction("row",new RowAction(new Selection(key,row.getString("list"),index),operation));
+    }
+
+    private void tell(boolean error,String key,Object... values) {
+        refused=error;
+        feedback=net.minecraft.network.chat.Component.translatable("gui.packagedautoterminals."+key,values);
+    }
+
+    private void act(RowAction action) {
+        if (action==null || action.target()==null || action.operation()==null || !(getPlayer() instanceof ServerPlayer player) || !stillValid(player)) return;
+        var target=action.target();
+        var row=rows.get(target.provider());
+        if (row==null || !row.getString("list").equals(target.list()) || !rows.containsKey(target.list())) return;
+        var grid=terminal.grid();
+        var group=ProviderPairing.groupOf(ProviderPairing.group(ProviderScanner.scan(grid)),row.getString("dimension"),BlockPos.of(row.getLong("pos")));
+        if (group==null) { tell(true,"machine_gone"); return; }
+        var recipeList=PackagedAutoApi.instance().miscHelper().loadRecipeList(rows.get(target.list()).getList("recipes",10));
+        var op=action.operation();
+        var recipe=target.recipe()>=0 && target.recipe()<recipeList.size()?recipeList.get(target.recipe()):null;
+        if (op==Operation.DELETE && (recipe==null || !group.recipes.contains(recipe))) { tell(true,"group_changed"); return; }
+        if (op!=Operation.REPAIR && !confirmation.confirms(action,net.minecraft.Util.getMillis())) {
+            tell(true,op==Operation.DELETE?"delete_confirm":"remove_holder_confirm");
+            return;
+        }
+        var machines=new ArrayList<thelm.packagedauto.block.entity.BaseBlockEntity>();
+        for (var member:group.machines) {
+            var machine=ProviderScanner.find(grid,member.dimension,member.pos);
+            if (machine==null) { tell(true,"machine_gone"); return; }
+            if (!machine.getLevel().mayInteract(player,member.pos)) {
+                tell(true,"no_permission");
+                feedback=feedback.copy().append(" ").append(machine.getBlockState().getBlock().getName()).append(" "+member.pos.toShortString());
+                return;
+            }
+            machines.add(machine);
+        }
+        int changed=0, failed=0;
+        for (var machine:machines) {
+            var handler=machine.getItemHandler();
+            int slot=ProviderRole.of(machine.getClass()).holderSlot;
+            var holder=handler.getStackInSlot(slot).copy();
+            if (op==Operation.RETURN) {
+                if (holder.isEmpty()) continue;
+                var rest=NetworkItems.insert(grid,holder,getActionSource());
+                if (rest.getCount()==holder.getCount()) { failed++; continue; }
+                handler.setStackInSlot(slot,rest); changed++;
+            } else if (op==Operation.DELETE) {
+                if (RecipeWriter.editHolder(holder,recipe,null)==RecipeWriter.Outcome.CHANGED) {
+                    handler.setStackInSlot(slot,holder); changed++;
+                }
+            } else {
+                if (group.recipes.size()>RecipeWriter.maxRecipes()) { tell(true,"group_full",RecipeWriter.maxRecipes()); return; }
+                boolean blank=holder.isEmpty();
+                if (blank) {
+                    if (!PatConfig.PULL_HOLDER.get()) { tell(true,"insert_holder_first"); return; }
+                    holder=NetworkItems.extractBlankHolder(grid,getActionSource(),appeng.api.config.Actionable.MODULATE);
+                    if (holder.isEmpty()) { failed++; continue; }
+                }
+                var recipes=new ArrayList<>(RecipeWriter.recipesOf(holder));
+                if (RecipeWriter.addMissing(recipes,group.recipes)>0 || blank) {
+                    RecipeWriter.setRecipes(holder,recipes);
+                    handler.setStackInSlot(slot,holder); changed++;
+                }
+            }
+        }
+        if (failed>0) tell(true,op==Operation.RETURN?"holders_partial":"applied_partial",changed,failed);
+        else tell(false,changed==1?"applied_to_one":"applied_to",changed);
+    }
+
     public record Selection(String provider, String list, int recipe) {}
 
     public void edit(ProviderSnapshot anchor, int index) {
@@ -101,6 +185,11 @@ public final class PatTerminalMenu extends AEBaseMenu {
         var pos = BlockPos.of(row.getLong("pos"));
         var group = ProviderPairing.groupOf(ProviderPairing.group(ProviderScanner.scan(terminal.grid())),dimension,pos);
         if (group == null || original != null && !group.recipes.contains(original)) return;
+        if (request.recipe()<0) {
+            if (group.needsHolder() && !PatConfig.PULL_HOLDER.get()) { tell(true,"insert_holder_first"); return; }
+            if (group.needsHolder() && !NetworkItems.hasBlankHolder(terminal.grid(),getActionSource())) { tell(true,"no_blank_holder"); return; }
+            if (group.recipes.size()>=RecipeWriter.maxRecipes()) { tell(true,"group_full",RecipeWriter.maxRecipes()); return; }
+        }
         var locator = getLocator();
         var provider = new net.minecraft.world.SimpleMenuProvider((id, inventory, user) -> {
             var menu = new PatEditorMenu(id, inventory, terminal.part(), dimension, pos);
@@ -109,6 +198,7 @@ public final class PatTerminalMenu extends AEBaseMenu {
             return menu;
         },net.minecraft.network.chat.Component.translatable("gui.packagedautoterminals.editor"));
         net.minecraftforge.network.NetworkHooks.openScreen(player,provider,buffer -> {
+            buffer.writeBoolean(false);
             appeng.menu.locator.MenuLocators.writeToPacket(buffer,locator);
             buffer.writeUtf(dimension);
             buffer.writeBlockPos(pos);

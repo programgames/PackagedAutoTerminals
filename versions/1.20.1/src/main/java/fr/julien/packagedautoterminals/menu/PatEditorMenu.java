@@ -27,6 +27,11 @@ public final class PatEditorMenu extends AEBaseMenu {
     private final String dimension;
     private final BlockPos anchor;
     public final EditorInventory editor;
+    public final net.minecraft.world.SimpleContainer holders = new net.minecraft.world.SimpleContainer(2);
+    public final boolean holderMode;
+    private List<ItemStack> seen = List.of(ItemStack.EMPTY,ItemStack.EMPTY);
+    @GuiSync(8) public String groupName = "";
+    @GuiSync(9) public boolean drift;
     private IPackageRecipeInfo original;
     private List<IPackageRecipeInfo> tabs = List.of();
     private List<String> members = List.of();
@@ -45,6 +50,7 @@ public final class PatEditorMenu extends AEBaseMenu {
     public PatEditorMenu(int id, Inventory inventory, PatTerminalPart part, String dimension, BlockPos anchor) {
         super(PatMenus.EDITOR.get(), id, inventory, part);
         terminal = new TerminalContext(part);
+        holderMode = dimension.isEmpty();
         this.dimension = dimension;
         this.anchor = anchor;
         editor = new EditorInventory(inventory.player.level());
@@ -71,14 +77,28 @@ public final class PatEditorMenu extends AEBaseMenu {
                 @Override public boolean isActive() { return false; }
             },appeng.menu.SlotSemantics.ENCODED_PATTERN);
         }
+        if (holderMode) {
+            for (int i=0;i<2;i++) {
+                addSlot(new net.minecraft.world.inventory.Slot(holders,i,9+i*71,3) {
+                    @Override public boolean mayPlace(ItemStack stack) { return stack.getItem() instanceof IPackageRecipeListItem; }
+                    @Override public int getMaxStackSize() { return 1; }
+                });
+            }
+        }
         createPlayerInventorySlots(inventory);
+        registerClientAction("rename",String.class,this::rename);
+        registerClientAction("scale",Integer.class,this::scale);
+        registerClientAction("sync",this::syncHolders);
         registerClientAction("tab", Integer.class, this::selectTab);
         registerClientAction("cycle", Boolean.class, this::cycle);
         registerClientAction("amount", Amount.class, this::amount);
         registerClientAction("save", () -> write(false));
         registerClientAction("delete", () -> write(true));
         registerClientAction("clear", () -> editor.load(null));
-        registerClientAction("back", () -> MenuOpener.open(PatMenus.TERMINAL.get(), getPlayer(), getLocator(), true));
+        registerClientAction("back", () -> {
+            if (getLocator()!=null) MenuOpener.returnTo(PatMenus.TERMINAL.get(),getPlayer(),getLocator());
+            else getPlayer().closeContainer();
+        });
     }
 
     public record Amount(int slot, int count, boolean ratio) {}
@@ -111,7 +131,12 @@ public final class PatEditorMenu extends AEBaseMenu {
 
     public void open(ProviderPairing.Group group, IPackageRecipeInfo recipe) {
         members = group.machines.stream().map(m -> m.dimension + "/" + m.pos.asLong()).sorted().toList();
-        tabs = List.copyOf(group.recipes);
+        groupName=group.customName()==null ? "" : group.customName();
+        loadTabs(group.recipes,recipe);
+    }
+
+    private void loadTabs(List<IPackageRecipeInfo> recipes, IPackageRecipeInfo recipe) {
+        tabs = List.copyOf(recipes);
         original = recipe;
         selected = recipe == null ? -1 : tabs.indexOf(recipe);
         recipeCount = Math.min(tabs.size(),tabIcons.size());
@@ -133,6 +158,10 @@ public final class PatEditorMenu extends AEBaseMenu {
             return;
         }
         var recipe = tab < 0 ? null : tabs.get(tab);
+        if (holderMode) {
+            loadTabs(holderRecipes(),recipe);
+            return;
+        }
         var group = currentGroup();
         if (group == null || (recipe != null && !group.recipes.contains(recipe))) {
             tell(true,"group_changed");
@@ -146,10 +175,156 @@ public final class PatEditorMenu extends AEBaseMenu {
         message=Component.translatable("gui.packagedautoterminals."+key,arguments);
     }
 
+    public void requestRename(String name) { sendClientAction("rename",name); }
+    public void requestScale(int factor) { sendClientAction("scale",factor); }
+
+    private List<IPackageRecipeInfo> holderRecipes() {
+        var recipes = new ArrayList<IPackageRecipeInfo>();
+        for (int i=0;i<2;i++) RecipeWriter.addMissing(recipes,RecipeWriter.recipesOf(holders.getItem(i)));
+        return recipes;
+    }
+
+    private void rememberHolders() {
+        seen=List.of(holders.getItem(0).copy(),holders.getItem(1).copy());
+        drift=!seen.get(0).isEmpty() && !seen.get(1).isEmpty()
+                && !RecipeWriter.recipesOf(seen.get(0)).equals(RecipeWriter.recipesOf(seen.get(1)));
+    }
+
+    private void syncHolders() {
+        if (!holderMode || !stillValid(getPlayer())) return;
+        var union=holderRecipes();
+        if (union.size()>RecipeWriter.maxRecipes()) { tell(true,"group_full",RecipeWriter.maxRecipes()); return; }
+        if (holders.getItem(0).isEmpty() || holders.getItem(1).isEmpty()) { tell(true,"insert_holder"); return; }
+        for (int i=0;i<2;i++) {
+            var copy=holders.getItem(i).copy();
+            RecipeWriter.setRecipes(copy,union);
+            holders.setItem(i,copy);
+        }
+        rememberHolders();
+        loadTabs(union,original);
+        tell(false,"holders_synced",union.size());
+    }
+
+    private void writeHolders(boolean delete) {
+        if (!stillValid(getPlayer())) return;
+        if (holders.isEmpty()) { tell(true,"insert_holder"); return; }
+        if (original!=null && !holderRecipes().contains(original)) { tell(true,"group_changed"); return; }
+        if (delete && original==null) { tell(true,"nothing_to_delete"); return; }
+        var replacement=delete ? null : editor.recipe();
+        if (!delete && (replacement==null || !EditorInventory.allowed(editor.type()))) { tell(true,"invalid"); return; }
+        var copies=List.of(holders.getItem(0).copy(),holders.getItem(1).copy());
+        int changed=0;
+        for (var copy:copies) {
+            var result=RecipeWriter.editHolder(copy,original,replacement);
+            if (result==RecipeWriter.Outcome.FULL) { tell(true,"group_full",RecipeWriter.maxRecipes()); return; }
+            if (result==RecipeWriter.Outcome.CHANGED) changed++;
+        }
+        for (int i=0;i<2;i++) holders.setItem(i,copies.get(i));
+        rememberHolders();
+        loadTabs(holderRecipes(),replacement);
+        tell(false,"holders_written",changed);
+    }
+
+    private List<BaseBlockEntity> editableMachines(ProviderPairing.Group group) {
+        if (group==null || !members.equals(group.machines.stream().map(m -> m.dimension+"/"+m.pos.asLong()).sorted().toList())) {
+            tell(true,"group_changed");
+            return List.of();
+        }
+        var machines=new ArrayList<BaseBlockEntity>();
+        for (var member:group.machines) {
+            var machine=ProviderScanner.find(terminal.grid(),member.dimension,member.pos);
+            if (machine==null) { tell(true,"machine_gone"); return List.of(); }
+            if (!machine.getLevel().mayInteract(getPlayer(),member.pos)) {
+                deny(machine);
+                return List.of();
+            }
+            machines.add(machine);
+        }
+        return machines;
+    }
+
+    private void deny(BaseBlockEntity machine) {
+        refused=true;
+        message=Component.translatable("gui.packagedautoterminals.no_permission").append(" ")
+                .append(machine.getBlockState().getBlock().getName()).append(" "+machine.getBlockPos().toShortString());
+    }
+
+    private void rename(String value) {
+        if (holderMode || !stillValid(getPlayer())) return;
+        var group=currentGroup();
+        var machines=editableMachines(group);
+        if (machines.isEmpty()) return;
+        for (var member:group.machines) GroupNames.get(((ServerPlayer)getPlayer()).serverLevel()).set(member.dimension,member.pos,value);
+        var renamed=currentGroup();
+        if (renamed!=null) {
+            members=renamed.machines.stream().map(m -> m.dimension+"/"+m.pos.asLong()).sorted().toList();
+            groupName=GroupNames.sanitize(value);
+        }
+        tell(false,"renamed");
+    }
+
+    private void scale(Integer signedFactor) {
+        if (signedFactor==null || !stillValid(getPlayer())) return;
+        int factor=Math.abs(signedFactor);
+        if (factor<RecipeScale.MIN_FACTOR || factor>RecipeScale.MAX_FACTOR) return;
+        if (cleanRevision!=editor.revision()) { tell(true,"scale_unsaved"); return; }
+        boolean divide=signedFactor<0;
+        var group=holderMode ? null : currentGroup();
+        var machines=holderMode ? List.<BaseBlockEntity>of() : editableMachines(group);
+        if (!holderMode && machines.isEmpty()) return;
+        var from=holderMode ? holderRecipes() : group.recipes;
+        var to=new ArrayList<IPackageRecipeInfo>();
+        int changed=0;
+        for (var recipe:from) {
+            if (!recipe.getRecipeType().canSetOutput()) { to.add(recipe); continue; }
+            var draft=new EditorInventory(getPlayer().level());
+            draft.load(recipe);
+            int slot=0;
+            while (slot<90 && draft.getStackInSlot(slot).isEmpty()) slot++;
+            if (slot==90) { tell(true,"invalid"); return; }
+            var stack=draft.getStackInSlot(slot);
+            int before=EditorInventory.amount(stack);
+            long count=RecipeScale.scale(before,factor,divide,Integer.MAX_VALUE);
+            if (count<1) { tell(true,divide?"scale_not_exact":"scale_too_large",before); return; }
+            var error=draft.changeAmount(slot,(int)count,true);
+            if (error!=null || draft.recipe()==null) { tell(true,error==null?"invalid":error,EditorInventory.MAX_COUNT); return; }
+            to.add(draft.recipe());
+            changed++;
+        }
+        if (changed==0) { tell(true,"scale_nothing"); return; }
+        var duplicate=RecipeScale.firstDuplicate(to);
+        if (duplicate!=null) { tell(true,"scale_collision",duplicate[0]+1,duplicate[1]+1); return; }
+        var next=from.contains(original)?to.get(from.indexOf(original)):null;
+        if (holderMode) {
+            for (int i=0;i<2;i++) {
+                var copy=holders.getItem(i).copy();
+                if (RecipeWriter.mapHolder(copy,from,to)) holders.setItem(i,copy);
+            }
+            rememberHolders();
+            loadTabs(holderRecipes(),next);
+        } else {
+            for (var machine:machines) {
+                int slot=ProviderRole.of(machine.getClass()).holderSlot;
+                var copy=machine.getItemHandler().getStackInSlot(slot).copy();
+                if (RecipeWriter.mapHolder(copy,from,to)) machine.getItemHandler().setStackInSlot(slot,copy);
+            }
+            var refreshed=currentGroup();
+            if (refreshed!=null) open(refreshed,next);
+        }
+        if (changed!=from.size()) tell(false,"recipes_scaled_skipped",changed,from.size()-changed);
+        else tell(false,changed==1?"recipes_scaled_one":"recipes_scaled",changed);
+    }
+
+    @Override public void removed(Player player) {
+        super.removed(player);
+        if (holderMode && !player.level().isClientSide) clearContainer(player,holders);
+    }
+
     private record Write(BaseBlockEntity machine,int slot,ItemStack holder,boolean needsBlank) {}
 
     private void write(boolean delete) {
         if (!(getPlayer() instanceof ServerPlayer player) || !stillValid(player)) return;
+        if (holderMode) { writeHolders(delete); return; }
         var group = currentGroup();
         if (group == null || !members.equals(group.machines.stream().map(m -> m.dimension + "/" + m.pos.asLong()).sorted().toList())
                 || original != null && !group.recipes.contains(original)) {
@@ -202,11 +377,16 @@ public final class PatEditorMenu extends AEBaseMenu {
     }
 
     @Override public boolean stillValid(Player player) {
-        return super.stillValid(player) && (player.level().isClientSide || terminal.canUse(player));
+        return super.stillValid(player) && (player.level().isClientSide || (holderMode ? PatConfig.PORTABLE_ENCODER.get() : terminal.canUse(player)));
     }
 
     @Override public void broadcastChanges() {
         if (!isClientSide()) {
+            if (holderMode && (!ItemStack.matches(seen.get(0),holders.getItem(0)) || !ItemStack.matches(seen.get(1),holders.getItem(1)))) {
+                rememberHolders();
+                var recipes=holderRecipes();
+                loadTabs(recipes,recipes.isEmpty()?null:recipes.get(0));
+            }
             typeId=PackagedAutoApi.instance().getId(editor.type());
             dirty=cleanRevision!=editor.revision();
             valid=editor.recipe()!=null;
