@@ -34,6 +34,7 @@ public final class PatTerminalMenu extends AEBaseMenu {
         super(PatMenus.TERMINAL.get(), id, inventory, part);
         terminal = new TerminalContext(part);
         createPlayerInventorySlots(inventory);
+        registerClientAction("editor", Selection.class, this::openEditor);
     }
 
     @Override
@@ -72,7 +73,46 @@ public final class PatTerminalMenu extends AEBaseMenu {
                 machines.put("m/" + row.dimension() + "/" + row.pos().asLong(), data);
             }
         }
-        sync.publish(providers, machines, update -> PatNetwork.send(player, containerId, update));
+        sync.publish(providers, machines, update -> {
+            receive(update);
+            PatNetwork.send(player, containerId, update);
+        });
+    }
+
+    public record Selection(String provider, String list, int recipe) {}
+
+    public void edit(ProviderSnapshot anchor, int index) {
+        String key = "p/" + anchor.dimension + "/" + anchor.pos.asLong();
+        var row = rows.get(key);
+        if (row != null) sendClientAction("editor", new Selection(key, row.getString("list"), index));
+    }
+
+    private void openEditor(Selection request) {
+        if (!(getPlayer() instanceof ServerPlayer player) || !stillValid(player) || request == null
+                || request.provider() == null || !request.provider().startsWith("p/")) return;
+        var row = rows.get(request.provider());
+        if (row == null || !row.getString("list").equals(request.list()) || request.recipe() < -1) return;
+        var list = rows.get(request.list());
+        if (list == null) return;
+        var recipes = PackagedAutoApi.instance().miscHelper().loadRecipeList(list.getList("recipes",10));
+        if (request.recipe() >= recipes.size()) return;
+        var original = request.recipe() < 0 ? null : recipes.get(request.recipe());
+        var dimension = row.getString("dimension");
+        var pos = BlockPos.of(row.getLong("pos"));
+        var group = ProviderPairing.groupOf(ProviderPairing.group(ProviderScanner.scan(terminal.grid())),dimension,pos);
+        if (group == null || original != null && !group.recipes.contains(original)) return;
+        var locator = getLocator();
+        var provider = new net.minecraft.world.SimpleMenuProvider((id, inventory, user) -> {
+            var menu = new PatEditorMenu(id, inventory, terminal.part(), dimension, pos);
+            menu.setLocator(locator);
+            menu.open(group,original);
+            return menu;
+        },net.minecraft.network.chat.Component.translatable("gui.packagedautoterminals.editor"));
+        net.minecraftforge.network.NetworkHooks.openScreen(player,provider,buffer -> {
+            appeng.menu.locator.MenuLocators.writeToPacket(buffer,locator);
+            buffer.writeUtf(dimension);
+            buffer.writeBlockPos(pos);
+        });
     }
 
     private static CompoundTag location(String dimension, BlockPos pos, String name, boolean active) {

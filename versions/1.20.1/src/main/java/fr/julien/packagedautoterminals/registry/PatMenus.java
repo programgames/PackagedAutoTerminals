@@ -1,6 +1,7 @@
 package fr.julien.packagedautoterminals.registry;
 
 import appeng.menu.MenuOpener;
+import fr.julien.packagedautoterminals.menu.PatEditorMenu;
 import appeng.menu.locator.MenuLocators;
 import fr.julien.packagedautoterminals.Reference;
 import fr.julien.packagedautoterminals.common.TerminalContext;
@@ -25,6 +26,15 @@ public final class PatMenus {
                 var menu = new PatTerminalMenu(id, inventory, part);
                 menu.setLocator(locator);
                 menu.setReturnedFromSubScreen(buffer.readBoolean());
+                return menu;
+            }));
+
+    public static final RegistryObject<MenuType<PatEditorMenu>> EDITOR = MENUS.register("editor",
+            () -> IForgeMenuType.create((id, inventory, buffer) -> {
+                var locator = MenuLocators.readFromPacket(buffer);
+                var part = locator.locate(inventory.player, PatTerminalPart.class);
+                var menu = new PatEditorMenu(id, inventory, part, buffer.readUtf(), buffer.readBlockPos());
+                menu.setLocator(locator);
                 return menu;
             }));
 

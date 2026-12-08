@@ -14,6 +14,8 @@ import thelm.packagedauto.api.*;
 final class TerminalListing {
     record Row(String name, ItemStack icon, String status, boolean warning, String hint,
                ProviderPairing.Group group, List<BlockPos> positions, String dimension) {}
+    record Target(ProviderSnapshot provider, int recipe) {}
+    final Map<Row, Target> targets = new IdentityHashMap<>();
     final List<ProviderPairing.Group> groups;
     final List<MachineSnapshot> machines = new ArrayList<>();
     final Map<IPackageRecipeType, Integer> counts = new LinkedHashMap<>();
@@ -106,6 +108,7 @@ final class TerminalListing {
     }
 
     List<Row> patterns(SearchQuery query, Set<String> expanded, boolean problems, int sort) {
+        targets.clear();
         Comparator<ProviderPairing.Group> order = Comparator.comparing(TerminalListing::title, String.CASE_INSENSITIVE_ORDER);
         if (sort == 1) order = Comparator.comparing(TerminalListing::crafterName, String.CASE_INSENSITIVE_ORDER).thenComparing(order);
         if (sort == 2) order = Comparator.<ProviderPairing.Group>comparingInt(g -> g.recipes.size()).reversed().thenComparing(order);
@@ -122,6 +125,7 @@ final class TerminalListing {
             String hint = label("expand_hint");
             if (group.state() == ProviderPairing.State.MISSING_ROLE) hint = label("join_hint");
             rows.add(new Row(name,new ItemStack(ForgeRegistries.ITEMS.getValue(first.icon)),status(group),warning,hint,group,positions,first.dimension));
+            targets.put(rows.get(rows.size()-1),new Target(first,-1));
             if (!query.isEmpty() || expanded.contains(key(group))) {
                 for (var recipe : found) {
                     var outputs = recipe.getOutputs();
@@ -132,6 +136,8 @@ final class TerminalListing {
                     String help = missing == null ? recipe.getRecipeType().getName().toString()
                             : label("missing_help",label(missing == ProviderRole.PACKAGER ? "role_packager" : "role_unpackager"));
                     rows.add(new Row(output.isEmpty() ? label("no_output") : output,icon,"",missing != null,help,null,List.of(),""));
+                    var carrier = group.carriers(recipe).get(0);
+                    targets.put(rows.get(rows.size()-1),new Target(carrier,carrier.recipes.indexOf(recipe)));
                 }
             }
         }

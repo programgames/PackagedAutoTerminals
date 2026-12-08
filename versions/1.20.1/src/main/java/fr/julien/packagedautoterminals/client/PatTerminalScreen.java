@@ -41,6 +41,8 @@ public final class PatTerminalScreen extends AEBaseScreen<PatTerminalMenu> {
 
     @SubscribeEvent
     public static void register(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> InitScreens.register(PatMenus.EDITOR.get(), PatEditorScreen::new,
+                "/screens/packagedautoterminals/editor.json"));
         event.enqueueWork(() -> InitScreens.register(PatMenus.TERMINAL.get(), PatTerminalScreen::new,
                 "/screens/packagedautoterminals/terminal.json"));
     }
@@ -159,6 +161,17 @@ public final class PatTerminalScreen extends AEBaseScreen<PatTerminalMenu> {
     @Override
     public boolean mouseClicked(double mouseX,double mouseY,int button) {
         int x = (int)mouseX-leftPos, y = (int)mouseY-topPos;
+        if ((button == 0 || button == 1) && x >= 21 && x < 279 && y >= LIST_TOP && y < LIST_TOP + visible * ROW) {
+            updateRows();
+            int index = scroll.getCurrentScroll() + (y-LIST_TOP)/ROW;
+            if (index < rows.size()) {
+                var target = listing.targets.get(rows.get(index));
+                if (!machines && target != null) {
+                    menu.edit(target.provider(),button == 0 ? -1 : target.recipe());
+                    return true;
+                }
+            }
+        }
         if (button == 0) {
             if (x>=282 && x<297 && y>=4 && y<18) {
                 search.setValue("");
