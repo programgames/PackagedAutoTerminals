@@ -1,0 +1,14 @@
+{
+  "includes": ["../common/common.json"],
+  "slots": {
+    "PLAYER_INVENTORY": {"left": 79, "bottom": 82, "grid": "BREAK_AFTER_9COLS"},
+    "PLAYER_HOTBAR": {"left": 79, "bottom": 24, "grid": "HORIZONTAL"}
+  },
+  "widgets": {"scrollbar": {"left": 300, "top": 47}},
+  "text": {
+    "dialog_title": {
+      "text": {"translate": "item.packagedautoterminals.pat_terminal"},
+      "position": {"left": 8, "top": 6}
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "ae2:part/display_off",
+  "textures": {
+    "lightsBright": "packagedautoterminals:part/pat_terminal_bright",
+    "lightsMedium": "packagedautoterminals:part/pat_terminal_medium",
+    "lightsDark": "packagedautoterminals:part/pat_terminal_dark"
+  }
+}

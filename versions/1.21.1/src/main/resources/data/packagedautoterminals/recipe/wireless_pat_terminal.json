@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "packagedautoterminals:pat_terminal"
+    },
+    {
+      "item": "ae2:wireless_terminal"
+    }
+  ],
+  "result": {
+    "id": "packagedautoterminals:wireless_pat_terminal"
+  }
+}

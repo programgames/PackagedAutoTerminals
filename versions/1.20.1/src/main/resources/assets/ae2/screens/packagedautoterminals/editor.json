@@ -1,0 +1,11 @@
+{
+  "includes": ["../common/common.json"],
+  "background": {"texture":"packagedautoterminals:textures/guis/pat_editor.png","textureWidth":512,"textureHeight":512,"srcRect":[0,0,258,338]},
+  "slots": {
+    "PROCESSING_INPUTS":{"left":8,"top":72,"grid":"BREAK_AFTER_9COLS"},
+    "PROCESSING_OUTPUTS":{"left":190,"top":112,"grid":"BREAK_AFTER_3COLS"},
+    "CRAFTING_RESULT":{"left":190,"top":172,"grid":"BREAK_AFTER_3COLS"},
+    "PLAYER_INVENTORY":{"left":20,"top":256,"grid":"BREAK_AFTER_9COLS"},
+    "PLAYER_HOTBAR":{"left":20,"top":314,"grid":"HORIZONTAL"}
+  }
+}

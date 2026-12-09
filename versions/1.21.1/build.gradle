@@ -1,0 +1,85 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+def releaseProperties = new Properties()
+file('../../gradle.properties').withInputStream { releaseProperties.load(it) }
+version = releaseProperties.getProperty('modVersion')
+group = 'fr.julien.packagedautoterminals'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+
+neoForge {
+    version = '21.1.268'
+    parchment {
+        minecraftVersion = '1.21.1'
+        mappingsVersion = '2024.11.17'
+    }
+    runs {
+        client { client() }
+        server { server() }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'packagedautoterminals'
+        }
+    }
+    mods {
+        packagedautoterminals { sourceSet sourceSets.main }
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.blamejared.com/'; content { includeGroup 'mezz.jei'; includeGroup 'net.mezzdev.config' } }
+    maven { url = 'https://maven.crystaelix.com/releases/'; content { includeGroup 'thelm.packagedauto' } }
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.12'
+    implementation 'org.appliedenergistics:appliedenergistics2:19.2.20'
+    runtimeOnly 'org.appliedenergistics:guideme:21.1.22'
+    implementation 'thelm.packagedauto:PackagedAuto-1.21.1:4.0.8.23'
+    compileOnly 'mezz.jei:jei-1.21.1-common-api:19.76.1.484'
+    compileOnly 'mezz.jei:jei-1.21.1-neoforge-api:19.76.1.484'
+    if (!providers.gradleProperty('withoutJei').isPresent()) {
+        runtimeOnly 'mezz.jei:jei-1.21.1-neoforge:19.76.1.484'
+        runtimeOnly 'net.mezzdev.config:mezz_config-1.21.1-neoforge:0.7.1'
+    }
+}
+
+processResources {
+    inputs.property 'modVersion', project.version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(modVersion: project.version)
+    }
+}
+
+tasks.register('checkLang') {
+    def languages = fileTree('src/main/resources/assets/packagedautoterminals/lang') { include '*.json' }
+    inputs.files(languages)
+    doLast {
+        def readLanguage = { File file ->
+            def entries = new groovy.json.JsonSlurper().parse(file, 'UTF-8')
+            entries.collectEntries { key, value ->
+                if (!(value instanceof String) || value.contains('%d')) {
+                    throw new GradleException("Invalid translation in ${file.name}: ${key}")
+                }
+                [(key): (value =~ /%(?:\d+\$)?s/).count]
+            }
+        }
+        def reference = readLanguage(file('src/main/resources/assets/packagedautoterminals/lang/en_us.json'))
+        if (languages.files.size() != 16) {
+            throw new GradleException('Expected 16 language files')
+        }
+        languages.each { language ->
+            if (readLanguage(language) != reference) {
+                throw new GradleException("Translation keys or placeholder counts differ in ${language.name}")
+            }
+        }
+        logger.lifecycle("Translations: ${reference.size()} keys match across 16 languages.")
+    }
+}
+
+check.dependsOn tasks.named('checkLang')
