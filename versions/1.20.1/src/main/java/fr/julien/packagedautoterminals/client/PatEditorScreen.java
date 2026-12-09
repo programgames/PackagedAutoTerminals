@@ -188,6 +188,10 @@ public final class PatEditorScreen extends AEBaseScreen<PatEditorMenu> {
             }
         }
         var slot=getSlotUnderMouse();
+        if (button == 1 && slot != null && slot.hasItem() && EditorInventory.editable(currentType(), slot.index)) {
+            menu.changeAmount(slot.index, 0, false);
+            return true;
+        }
         if (slot!=null && slot.index<90 && slot.hasItem() && (button==2 || button==0 && menu.getCarried().isEmpty())) {
             if (!EditorInventory.editable(currentType(),slot.index)) return true;
             amountSlot=slot.index;
